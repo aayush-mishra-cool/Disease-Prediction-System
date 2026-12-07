@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container py-4 py-lg-5" style="max-width: 860px">
+    <span class="eyebrow">Privacy</span>
+    <h2 class="section-title mb-2">My data</h2>
+    <p class="text-muted">This is everything the website stores about you. Passwords are saved only as a secure hash, nobody can read them.</p>
+    <div class="card-x mb-3">
+        <table class="table table-x align-middle mb-0">
+            <thead><tr><th>What</th><th>What is saved</th><th class="text-end">Your records</th></tr></thead>
+            <tbody>{% for table, desc in data_map %}<tr><td class="fw-semibold text-capitalize">{{ table.replace('_', ' ') }}</td><td class="small">{{ desc }}</td><td class="text-end fw-bold">{{ counts[table] }}</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-soft" href="/my-data/export"><i class="bi bi-download me-1"></i>Download my data (JSON)</a>
+        <form method="post" action="/my-data/delete" onsubmit="return confirm('This deletes your account and ALL your health data forever. Continue?')">
+            <button class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete my account and data</button>
+        </form>
+    </div>
+    <p class="small text-muted mt-3">Chat messages with the AI are not saved on our server. If the AI uses Claude, your chat text is sent to Anthropic to get the reply.</p>
+</section>
+{% endblock %}

@@ -7,3 +7,4 @@ python-Levenshtein>=0.21.0
 gunicorn>=21.0.0
 setuptools>=65.0.0
 tzdata>=2024.1
+anthropic>=0.80

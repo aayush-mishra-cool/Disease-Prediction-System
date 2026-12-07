@@ -1,4 +1,5 @@
-// Nearby doctors from OpenStreetMap (free, no API key) + online consult booking.
+// Nearby doctors on a map (OpenStreetMap data, free, no API key),
+// star reviews from our own users, and online consult booking.
 (function () {
     const box = document.getElementById('doctors');
     if (box) setupDoctors(box);
@@ -8,14 +9,23 @@
         const speciality = box.dataset.speciality;
         const specialist = box.dataset.specialist;
         const emergency = box.dataset.emergency === 'true';
-        const fee = [box.dataset.feeMin, box.dataset.feeMax];
+        const loggedIn = box.dataset.loggedIn === 'true';
+        const fee = [Number(box.dataset.feeMin), Number(box.dataset.feeMax)];
         const statusEl = document.getElementById('doctor-status');
         const list = document.getElementById('doctor-list');
         const status = (msg) => { statusEl.innerHTML = msg; };
 
+        // Map (India view until we know the location)
+        const map = L.map('map', {scrollWheelZoom: false}).setView([22.5, 79], 4);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19, attribution: '&copy; OpenStreetMap contributors',
+        }).addTo(map);
+        const layer = L.layerGroup().addTo(map);
+        const markers = {};
+
         document.getElementById('btn-locate').addEventListener('click', () => {
             if (!navigator.geolocation) return status('Location is not supported here. Type your city instead.');
-            status('Getting your location...');
+            status('<span class="spinner-border spinner-border-sm me-1"></span>Getting your location...');
             navigator.geolocation.getCurrentPosition(
                 (p) => search(p.coords.latitude, p.coords.longitude),
                 () => status('Location permission denied. Type your area or city instead.'),
@@ -26,7 +36,7 @@
             e.preventDefault();
             const q = document.getElementById('city').value.trim();
             if (!q) return;
-            status('Finding "' + escapeHtml(q) + '"...');
+            status('<span class="spinner-border spinner-border-sm me-1"></span>Finding "' + esc(q) + '"...');
             try {
                 const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=' + encodeURIComponent(q));
                 const j = await r.json();
@@ -39,13 +49,16 @@
 
         async function search(lat, lon) {
             list.innerHTML = '';
+            layer.clearLayers();
+            L.circleMarker([lat, lon], {radius: 8, color: '#4f46e5', fillColor: '#6366f1', fillOpacity: .9}).addTo(layer).bindPopup('You are here');
+            map.setView([lat, lon], 14);
             for (const radius of [3000, 8000, 20000]) {
-                status('Searching doctors within ' + radius / 1000 + ' km...');
+                status(`<span class="spinner-border spinner-border-sm me-1"></span>Searching doctors within ${radius / 1000} km...`);
                 let places;
                 try {
                     places = await overpass(lat, lon, radius);
                 } catch (err) {
-                    return status('Doctor search service is busy. ' + mapsFallback(lat, lon));
+                    return status('Doctor search service is busy, try again in a minute. ' + mapsFallback(lat, lon));
                 }
                 if (places.length >= 5 || radius === 20000) return render(places, lat, lon, radius);
             }
@@ -53,10 +66,11 @@
 
         async function overpass(lat, lon, radius) {
             const around = `(around:${radius},${lat},${lon})`;
-            const types = emergency ? 'hospital' : 'doctors|clinic|hospital';
+            const amenity = emergency ? 'hospital' : 'doctors|clinic|hospital';
+            const healthcare = emergency ? 'hospital' : 'doctor|clinic|hospital';
             const query = `[out:json][timeout:25];(
-                nwr["amenity"~"^(${types})$"]${around};
-                nwr["healthcare"~"^(doctor|clinic|hospital)$"]${around};
+                nwr["amenity"~"^(${amenity})$"]${around};
+                nwr["healthcare"~"^(${healthcare})$"]${around};
             );out center tags 150;`;
             const r = await fetch('https://overpass-api.de/api/interpreter', {method: 'POST', body: 'data=' + encodeURIComponent(query)});
             if (!r.ok) throw new Error('overpass ' + r.status);
@@ -64,15 +78,16 @@
             const seen = new Set();
             return j.elements.map((el) => {
                 const t = el.tags || {};
-                const la = el.lat ?? el.center?.lat, lo = el.lon ?? el.center?.lon;
                 return {
+                    id: `${el.type}/${el.id}`,
                     name: t.name || t['name:en'],
+                    doctor: t['healthcare:doctor'] || t.doctor || t.operator,
                     kind: t.amenity || t.healthcare,
                     speciality: (t['healthcare:speciality'] || '').toLowerCase(),
                     hours: t.opening_hours,
                     phone: t.phone || t['contact:phone'],
                     address: [t['addr:housenumber'], t['addr:street'], t['addr:suburb'] || t['addr:city']].filter(Boolean).join(', '),
-                    lat: la, lon: lo,
+                    lat: el.lat ?? el.center?.lat, lon: el.lon ?? el.center?.lon,
                 };
             }).filter((p) => {
                 if (!p.name || p.lat == null) return false;
@@ -83,46 +98,113 @@
             });
         }
 
-        function render(places, lat, lon, radius) {
+        async function render(places, lat, lon, radius) {
             if (!places.length) return status('No doctors found nearby on the map. ' + mapsFallback(lat, lon));
             places.forEach((p) => {
                 p.km = distanceKm(lat, lon, p.lat, p.lon);
-                p.match = p.speciality.includes(speciality);
+                p.match = !!speciality && p.speciality.includes(speciality);
                 p.openNow = isOpenNow(p.hours);
             });
-            // Specialist match first, then open now, then nearest.
+            // Right specialist first, then open now, then nearest.
             places.sort((a, b) => (b.match - a.match) || ((b.openNow === true) - (a.openNow === true)) || (a.km - b.km));
             const top = places.slice(0, 10);
-            // Fastest = least travel time among places not known to be closed.
             const fastest = top.filter((p) => p.openNow !== false).sort((a, b) => a.km - b.km)[0] || top[0];
-            status(`Showing ${top.length} of ${places.length} places within ${radius / 1000} km. ` +
-                   `Data from OpenStreetMap, so timings and fees may be missing: call before going.`);
-            list.innerHTML = top.map((p) => card(p, p === fastest)).join('');
+
+            let reviews = {};
+            try { reviews = await (await fetch('/api/reviews?ids=' + encodeURIComponent(top.map((p) => p.id).join(',')))).json(); } catch (e) { /* no reviews */ }
+
+            const bounds = [[lat, lon]];
+            top.forEach((p) => {
+                const color = p === fastest ? '#10b981' : p.kind === 'hospital' ? '#e11d48' : '#4f46e5';
+                const m = L.circleMarker([p.lat, p.lon], {radius: 9, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1})
+                    .addTo(layer).bindPopup(`<b>${esc(p.name)}</b><br>${p.km.toFixed(1)} km away`);
+                m.on('click', () => focusCard(p.id));
+                markers[p.id] = m;
+                bounds.push([p.lat, p.lon]);
+            });
+            map.fitBounds(bounds, {padding: [30, 30]});
+            status(`Showing ${top.length} of ${places.length} places within ${radius / 1000} km. Map data: OpenStreetMap. Timings may be missing and fees are typical ranges, so call before you go. Ratings are from our users.`);
+            list.innerHTML = top.map((p) => card(p, p === fastest, reviews[p.id])).join('');
+            list.querySelectorAll('.doc-card').forEach((el) => {
+                el.addEventListener('click', (e) => {
+                    if (e.target.closest('a,button,textarea,input')) return;
+                    const m = markers[el.dataset.id];
+                    if (m) { map.setView(m.getLatLng(), 16); m.openPopup(); }
+                    list.querySelectorAll('.doc-card').forEach((c) => c.classList.toggle('active', c === el));
+                });
+            });
+            list.querySelectorAll('.rate-btn').forEach((b) => b.addEventListener('click', () => openRating(b.closest('.doc-card'))));
+            list.querySelectorAll('.read-reviews').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); showReviews(b.closest('.doc-card')); }));
         }
 
-        function card(p, fastest) {
+        function focusCard(id) {
+            const el = [...list.querySelectorAll('.doc-card')].find((c) => c.dataset.id === id);
+            if (!el) return;
+            list.querySelectorAll('.doc-card').forEach((c) => c.classList.toggle('active', c === el));
+            el.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        }
+
+        function card(p, fastest, rv) {
             const mins = Math.max(3, Math.round(p.km / 20 * 60)); // ~20 km/h city traffic
-            const open = p.openNow === true ? '<span class="badge text-bg-success">Open now</span>'
-                       : p.openNow === false ? '<span class="badge text-bg-secondary">Closed now</span>' : '';
+            const open = p.openNow === true ? '<span class="chip teal">Open now</span>'
+                : p.openNow === false ? '<span class="chip gray">Closed now</span>' : '';
             const kind = {doctors: 'Doctor / Clinic', doctor: 'Doctor', clinic: 'Clinic', hospital: 'Hospital'}[p.kind] || 'Clinic';
-            const feeText = p.kind === 'hospital' ? `OPD approx. ₹${fee[0]}–₹${Number(fee[1]) + 300}` : `Approx. ₹${fee[0]}–₹${fee[1]}`;
-            return `<div class="col-md-6"><div class="card h-100 doc-card ${fastest ? 'border-success' : ''}"><div class="card-body">
+            const feeText = p.kind === 'hospital' ? `OPD approx. ₹${fee[0]}–₹${fee[1] + 300}` : `Approx. ₹${fee[0]}–₹${fee[1]}`;
+            const r = rv ? Math.round(rv.avg) : 0;
+            const stars = rv ? `<span class="stars">${'★'.repeat(r)}${'☆'.repeat(5 - r)}</span> <b>${rv.avg}</b> <a href="#" class="read-reviews">(${rv.count} review${rv.count > 1 ? 's' : ''})</a>`
+                : '<span class="text-muted">No reviews yet</span>';
+            return `<div class="doc-card ${fastest ? 'fastest' : ''}" data-id="${esc(p.id)}" data-name="${esc(p.name)}">
                 <div class="d-flex justify-content-between gap-2">
-                    <div><div class="fw-semibold">${escapeHtml(p.name)}</div>
-                    <div class="small text-muted">${kind}${p.speciality ? ' · ' + escapeHtml(p.speciality.replaceAll(';', ', ')) : ''}</div></div>
-                    <div class="text-end text-nowrap"><div class="fw-semibold">${p.km.toFixed(1)} km</div><div class="small">~${mins} min</div></div>
+                    <div><div class="fw-bold">${esc(p.name)}</div>
+                    <div class="small text-muted">${kind}${p.speciality ? ' · ' + esc(p.speciality.replaceAll(';', ', ')) : ''}${p.doctor ? ' · ' + esc(p.doctor) : ''}</div></div>
+                    <div class="text-end text-nowrap"><div class="fw-bold">${p.km.toFixed(1)} km</div><div class="small text-muted">~${mins} min</div></div>
                 </div>
                 <div class="d-flex flex-wrap gap-1 my-2">
-                    ${fastest ? '<span class="badge text-bg-success">Fastest to reach</span>' : ''}
-                    ${p.match ? `<span class="badge text-bg-primary">${escapeHtml(specialist)}</span>` : ''}${open}
+                    ${fastest ? '<span class="chip teal"><i class="bi bi-lightning-charge-fill"></i>Fastest to reach</span>' : ''}
+                    ${p.match ? `<span class="chip">${esc(specialist)}</span>` : ''}${open}
                 </div>
-                ${p.address ? `<div class="small">${escapeHtml(p.address)}</div>` : ''}
-                <div class="small"><b>Timing:</b> ${p.hours ? escapeHtml(p.hours) : 'Not listed, please call'}</div>
-                <div class="small"><b>Fees:</b> ${feeText} (typical)</div>
-                <div class="d-flex gap-2 mt-2">
-                    <a class="btn btn-sm btn-main" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}">Directions</a>
-                    ${p.phone ? `<a class="btn btn-sm btn-outline-dark" href="tel:${escapeHtml(p.phone.split(';')[0])}">Call</a>` : ''}
-                </div></div></div></div>`;
+                <div class="small">${stars}</div>
+                ${p.address ? `<div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>${esc(p.address)}</div>` : ''}
+                <div class="small"><i class="bi bi-clock me-1"></i>${p.hours ? esc(p.hours) : 'Timing not listed, please call'}</div>
+                <div class="small"><i class="bi bi-currency-rupee me-1"></i>${feeText} (typical)</div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <a class="btn btn-sm btn-main" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}"><i class="bi bi-sign-turn-right me-1"></i>Directions</a>
+                    ${p.phone ? `<a class="btn btn-sm btn-soft" href="tel:${esc(p.phone.split(';')[0])}"><i class="bi bi-telephone me-1"></i>Call</a>` : ''}
+                    <button class="btn btn-sm btn-soft rate-btn" type="button"><i class="bi bi-star me-1"></i>Rate</button>
+                </div>
+                <div class="extra mt-2"></div>
+            </div>`;
+        }
+
+        function openRating(cardEl) {
+            const extra = cardEl.querySelector('.extra');
+            if (!loggedIn) {
+                extra.innerHTML = '<div class="small"><a href="/login">Log in</a> to rate this doctor.</div>';
+                return;
+            }
+            extra.innerHTML = `<div class="star-input">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-n="${n}">★</button>`).join('')}</div>
+                <textarea class="form-control form-control-sm my-1" rows="2" maxlength="500" placeholder="How was your visit? (optional)"></textarea>
+                <button class="btn btn-sm btn-main save-review" type="button">Save review</button> <span class="small msg"></span>`;
+            let rating = 0;
+            extra.querySelectorAll('.star-input button').forEach((b) => b.addEventListener('click', () => {
+                rating = Number(b.dataset.n);
+                extra.querySelectorAll('.star-input button').forEach((x) => x.classList.toggle('on', Number(x.dataset.n) <= rating));
+            }));
+            extra.querySelector('.save-review').addEventListener('click', async () => {
+                const msg = extra.querySelector('.msg');
+                const r = await fetch('/api/reviews', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({place_id: cardEl.dataset.id, place_name: cardEl.dataset.name, rating,
+                                          comment: extra.querySelector('textarea').value})});
+                const j = await r.json();
+                msg.textContent = r.ok ? 'Thanks! Saved.' : j.error;
+                msg.className = 'small msg ' + (r.ok ? 'text-success' : 'text-danger');
+            });
+        }
+
+        async function showReviews(cardEl) {
+            const extra = cardEl.querySelector('.extra');
+            const rows = await (await fetch('/api/reviews/' + cardEl.dataset.id)).json();
+            extra.innerHTML = rows.map((r) => `<div class="small border-top pt-1 mt-1"><span class="stars">${'★'.repeat(r.rating)}</span> <b>${esc(r.name)}</b> <span class="text-muted">${esc(r.date)}</span><br>${esc(r.comment || '')}</div>`).join('');
         }
 
         function mapsFallback(lat, lon) {
@@ -144,7 +226,7 @@
             const j = await r.json();
             if (!r.ok) { msg.className = 'book-msg small mt-2 text-danger'; msg.textContent = j.error; return; }
             msg.className = 'book-msg small mt-2 text-success';
-            msg.innerHTML = `Booked! Booking #${j.id}. The Google Meet link will appear on <a href="${j.status_url}">your booking page</a> before the slot.`;
+            msg.innerHTML = `Booked! #${j.id}. Your Google Meet link will appear on <a href="${j.status_url}">your booking page</a>.`;
             form.querySelectorAll('input,select,button').forEach((el) => { el.disabled = true; });
         });
     }
@@ -186,7 +268,7 @@
         return known ? false : null;
     }
 
-    function escapeHtml(s) {
+    function esc(s) {
         return String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
     }
 })();

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}AI Health Buddy · MediPredict{% endblock %}
+{% block content %}
+<section class="container py-4" style="max-width: 900px">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <span class="eyebrow">AI Health Buddy</span>
+            <h2 class="section-title mb-0">Talk about your health, in your language</h2>
+            <div class="small text-muted">Type or speak. Replies can be read aloud.
+                {% if chat_mode == 'offline' %}<span class="chip amber ms-1" title="Set ANTHROPIC_API_KEY to use Claude">Basic offline mode</span>{% else %}<span class="chip teal ms-1">Powered by Claude</span>{% endif %}</div>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <select id="lang" class="form-select form-select-sm" style="width:auto">
+                {% for code, name in languages.items() %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+            </select>
+            <div class="form-check form-switch mb-0 small"><input class="form-check-input" type="checkbox" id="auto-speak"><label class="form-check-label" for="auto-speak">Speak replies</label></div>
+        </div>
+    </div>
+    <div class="card-x chat-wrap p-3" data-about="{{ about }}">
+        <div class="chat-log" id="chat-log">
+            <div class="msg bot">Namaste! I'm your Health Buddy. Tell me how you feel, for example "mujhe 2 din se bukhar aur sir dard hai". I'm not a doctor, but I can guide you.</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 my-2" id="quick">
+            {% for q in ['I have fever and headache', 'Mujhe khansi aur jukam hai', 'Pet me dard aur ulti', 'What is BMI?'] %}<button class="btn btn-sm btn-soft" type="button">{{ q }}</button>{% endfor %}
+        </div>
+        <form id="chat-form" class="d-flex gap-2">
+            <button class="btn btn-soft mic" type="button" id="mic" title="Speak"><i class="bi bi-mic-fill"></i></button>
+            <input class="form-control" id="chat-input" placeholder="Type your message..." autocomplete="off" maxlength="1000">
+            <button class="btn btn-main px-4" type="submit"><i class="bi bi-send-fill"></i></button>
+        </form>
+    </div>
+    <p class="small text-muted mt-2">Not medical advice. In an emergency call <a href="tel:108">108</a>. Voice works best in Chrome or Edge.</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='chat.js') }}"></script>{% endblock %}

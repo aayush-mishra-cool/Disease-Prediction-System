@@ -93,4 +93,30 @@ ONLINE_DOCTORS = [
      "fee": 249, "hours": [("07:00", "10:00"), ("20:00", "23:00")]},
 ]
 
-SLOT_MINUTES = 20
+SLOT_MINUTES = 30          # one slot every 30 minutes
+CONSULT_LENGTH = "20-30 min"
+
+# disease -> body parts to highlight on the human body animation.
+# Part ids match the ids in templates/_body.html.
+REGION = {
+    "fungal infection": ["skin"], "allergy": ["nose", "eyes", "skin"], "gerd": ["stomach"],
+    "chronic cholestasis": ["liver"], "drug reaction": ["skin"], "peptic ulcer disease": ["stomach"],
+    "aids": ["blood"], "diabetes": ["pancreas"], "gastroenteritis": ["stomach", "intestines"],
+    "bronchial asthma": ["lungs"], "hypertension": ["heart"], "migraine": ["brain"],
+    "cervical spondylosis": ["spine"], "paralysis (brain hemorrhage)": ["brain"], "jaundice": ["liver", "skin"],
+    "malaria": ["blood"], "chicken pox": ["skin"], "dengue": ["blood"], "typhoid": ["intestines"],
+    "hepatitis a": ["liver"], "hepatitis b": ["liver"], "hepatitis c": ["liver"], "hepatitis d": ["liver"],
+    "hepatitis e": ["liver"], "alcoholic hepatitis": ["liver"], "tuberculosis": ["lungs"],
+    "common cold": ["nose"], "pneumonia": ["lungs"], "dimorphic hemmorhoids(piles)": ["intestines"],
+    "heart attack": ["heart"], "varicose veins": ["legs"], "hypothyroidism": ["thyroid"],
+    "hyperthyroidism": ["thyroid"], "hypoglycemia": ["pancreas"], "osteoarthristis": ["joints"],
+    "arthritis": ["joints"], "(vertigo) paroymsal positional vertigo": ["ears"], "acne": ["skin"],
+    "urinary tract infection": ["bladder"], "psoriasis": ["skin"], "impetigo": ["skin"],
+}
+
+PART_LABEL = {
+    "brain": "Brain / Head", "eyes": "Eyes", "ears": "Inner ear", "nose": "Nose & Throat", "thyroid": "Thyroid (neck)",
+    "lungs": "Lungs", "heart": "Heart", "liver": "Liver", "stomach": "Stomach", "pancreas": "Pancreas",
+    "intestines": "Intestines", "bladder": "Bladder & Urinary tract", "spine": "Spine / Neck", "joints": "Joints",
+    "legs": "Leg veins", "skin": "Skin", "blood": "Blood (whole body)",
+}

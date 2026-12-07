@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container py-4 py-lg-5">
+    <span class="eyebrow">My health history</span>
+    <h2 class="section-title mb-4">Hi {{ user.name.split()[0] }}, here is everything you saved</h2>
+
+    <ul class="nav nav-pills gap-2 mb-3" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#t-pred">Predictions <span class="badge text-bg-light">{{ preds|length }}</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-rx" id="tab-rx">Prescriptions <span class="badge text-bg-light">{{ rx|length }}</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-health">Health checks <span class="badge text-bg-light">{{ checks|length }}</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-book">Consults <span class="badge text-bg-light">{{ bookings|length }}</span></button></li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="t-pred">
+            <div class="card-x">
+                {% for p in preds %}
+                <div class="d-flex flex-wrap justify-content-between gap-2 py-2 {{ 'border-top' if not loop.first }}">
+                    <div>
+                        <div class="fw-bold">{{ p.disease }}</div>
+                        <div class="small text-muted">{{ (p.symptoms|fromjson)|join(', ') }}</div>
+                    </div>
+                    <div class="text-end">
+                        {% for t in p.top_results|fromjson %}<span class="chip {{ '' if loop.first else 'gray' }} me-1">{{ t.name }} {{ t.confidence }}%</span>{% endfor %}
+                        <div class="small text-muted mt-1">{{ p.created_at|date }}</div>
+                    </div>
+                </div>
+                {% else %}<p class="text-muted mb-0">No predictions yet. <a href="/">Try one</a>.</p>{% endfor %}
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="t-rx">
+            <div class="row g-4" id="prescriptions">
+                <div class="col-lg-5">
+                    <form class="card-x" method="post" action="/prescriptions" enctype="multipart/form-data">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-cloud-arrow-up me-2"></i>Add prescription / report</h5>
+                        <div class="mb-2"><label class="form-label small fw-semibold">Photo or PDF</label><input class="form-control" type="file" name="file" accept="image/*,.pdf" capture="environment"></div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-7"><label class="form-label small fw-semibold">Doctor name</label><input class="form-control" name="doctor_name" placeholder="Dr. ..."></div>
+                            <div class="col-5"><label class="form-label small fw-semibold">Visit date</label><input class="form-control" type="date" name="visit_date"></div>
+                        </div>
+                        <div class="mb-2"><label class="form-label small fw-semibold">Medicines / notes</label><textarea class="form-control" name="notes" rows="3" placeholder="Paracetamol 650, twice a day for 3 days"></textarea></div>
+                        <button class="btn btn-main w-100">Save</button>
+                        <div class="small text-muted mt-2">Images and PDFs up to 8 MB. Only you can see them.</div>
+                    </form>
+                </div>
+                <div class="col-lg-7">
+                    <div class="card-x">
+                        {% for r in rx %}
+                        <div class="d-flex gap-3 py-2 {{ 'border-top' if not loop.first }}">
+                            {% if r.stored_name and not r.stored_name.endswith('.pdf') %}
+                            <a href="/prescriptions/{{ r.id }}/file" target="_blank"><img class="thumb" src="/prescriptions/{{ r.id }}/file" alt="prescription"></a>
+                            {% elif r.stored_name %}
+                            <a href="/prescriptions/{{ r.id }}/file" target="_blank" class="thumb d-grid place-items-center text-center text-decoration-none" style="display:grid;place-items:center"><i class="bi bi-file-earmark-pdf fs-3 text-danger"></i></a>
+                            {% else %}<span class="thumb" style="display:grid;place-items:center"><i class="bi bi-journal-text fs-3 text-muted"></i></span>{% endif %}
+                            <div class="flex-fill">
+                                <div class="fw-bold">{{ r.doctor_name or 'Prescription' }}</div>
+                                <div class="small text-muted">{{ r.visit_date or r.created_at|date }}</div>
+                                {% if r.notes %}<div class="small mt-1" style="white-space:pre-wrap">{{ r.notes }}</div>{% endif %}
+                            </div>
+                            <form method="post" action="/prescriptions/{{ r.id }}/delete" onsubmit="return confirm('Delete this prescription?')"><button class="btn btn-sm btn-outline-danger border-0"><i class="bi bi-trash"></i></button></form>
+                        </div>
+                        {% else %}<p class="text-muted mb-0">No prescriptions yet. Upload a photo of your doctor's prescription to keep it safe.</p>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="t-health">
+            <div class="card-x">
+                {% if checks %}
+                <div class="table-responsive"><table class="table table-x align-middle mb-0">
+                    <thead><tr><th>Date</th><th>BMI</th><th>BP</th><th>Sugar</th><th>Pulse</th><th>Temp</th><th>SpO2</th><th>Result</th></tr></thead>
+                    <tbody>
+                    {% for c in checks %}
+                    {% set res = c.results|fromjson %}
+                    <tr>
+                        <td class="small">{{ c.created_at|date }}</td><td>{{ c.bmi or '-' }}</td>
+                        <td>{{ (c.systolic ~ '/' ~ c.diastolic) if c.systolic else '-' }}</td><td>{{ c.sugar_fasting or '-' }}</td>
+                        <td>{{ c.pulse or '-' }}</td><td>{{ c.temperature_f or '-' }}</td><td>{{ c.spo2 or '-' }}</td>
+                        <td>{% for r in res %}<span class="dot {{ r.status }}" title="{{ r.label }}: {{ r.note }}"></span> {% endfor %}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+                {% else %}<p class="text-muted mb-0">No health checks yet. <a href="/health-check">Do one now</a>.</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="t-book">
+            <div class="card-x">
+                {% for b in bookings %}
+                <div class="d-flex flex-wrap justify-content-between gap-2 py-2 {{ 'border-top' if not loop.first }}">
+                    <div><div class="fw-bold">{{ b.doctor }}</div><div class="small text-muted">{{ b.disease }} · {{ b.slot|date }}</div></div>
+                    <div>{% if b.meet_link %}<a class="btn btn-sm btn-main" href="{{ b.meet_link }}" target="_blank" rel="noopener"><i class="bi bi-camera-video me-1"></i>Join Meet</a>{% else %}<span class="chip amber">Waiting for Meet link</span>{% endif %}</div>
+                </div>
+                {% else %}<p class="text-muted mb-0">No online consults booked.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>if (location.hash === '#prescriptions') bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-rx')).show();</script>
+{% endblock %}
