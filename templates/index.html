@@ -4,170 +4,151 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Health Care Center</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-4bw+/aepP/YC94hEpVNVgiZdgIC5+VKNBQNGCHeKRQN+PtmoHDEXuppvnDJzQIu9" crossorigin="anonymous">
-    <style>
-        body {
-            background-image: url('static/bgCover.jpg');
-            background-size: cover;
-            background-position: center;
-            background-color: rgba(0, 0, 0, 0.15);
-            background-blend-mode: overlay;
-        }
-        .logo {
-            width: 100%;
-            height: 50px;
-            color: white;
-            margin-top: 0;
-            margin-bottom: 0;
-            margin-left: 10px;
-            display: flex;
-            align-items: center;
-        }
-        .myimg {
-            width: 50px;
-            height: 50px;
-            margin-right: 10px;
-            padding: 5px;
-        }
-        .container {
-            background-color: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 40px;
-        }
-        .title-symptoms {
-            color: black;
-            margin-bottom: 20px;
-            margin-left: 3px;
-        }
-        .message-text {
-            color: red;
-        }
-        .btn {
-            background-color: rgba(16, 4, 95, 0.7);
-            backdrop-filter: blur(5px);
-            border: none;
-            border-radius: 8px;
-            padding: 10px;
-            color: white;
-        }
-        .btn:hover {
-            background-color: rgba(16, 4, 95, 0.4);
-            color: white;
-        }
-        .footer {
-            background-color: rgba(255, 255, 255, 0.25);
-            backdrop-filter: blur(10px);
-            padding: 10px;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            display: flex;
-            flex-direction: row;
-        }
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
 </head>
 <body>
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark" style="background-color: rgba(0, 0, 0, 0.35); background-blend-mode: overlay; background-image: linear-gradient(to bottom, #10045F, #3424A1); box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.15);">
+<nav class="navbar navbar-dark app-nav">
     <div class="container-fluid">
-        <div class="logo">
-            <img class="myimg" src="static/img.png" alt="Logo">
-            <h5 class="titleName">Disease Prediction and Medical Recommendation System</h5>
-        </div>
-        <a class="navbar-brand" href="" id="resetButton">Reset</a>
-        </button>
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <img class="myimg" src="{{ url_for('static', filename='img.png') }}" alt="Logo">
+            <span class="d-none d-sm-inline">Disease Prediction and Medical Recommendation System</span>
+            <span class="d-sm-none">Health Care Center</span>
+        </a>
+        <a class="btn btn-sm btn-outline-light" href="/">Reset</a>
     </div>
 </nav>
 
-<!-- main form of page -->
-<div class="container my-4 mt-4 bg-glass p-4 rounded">
+<main class="pb-5 mb-5">
+<div class="container glass my-4 p-4">
     <form action="/predict" method="post">
-        <div class="form-group">
-            <label for="symptoms" class="title-symptoms" style="margin-bottom:10px">Type your symptoms:</label>
-            <input type="text" class="form-control" id="symptoms" name="symptoms" placeholder="Type symptoms such as headache, mild fever, acidity, etc...">
-        </div>
-        <br>
-        {% if message %}
-        <p class="message-text">{{ message }}</p>
-        {% endif %}
-        <br>
-        <div class="d-flex justify-content-center">
-            <button type="submit" class="btn btn-danger btn-lg" style="width: 30%; padding: 14px; margin-bottom: 5px;">Predict</button>
+        <label for="symptoms" class="form-label fw-semibold">Select your symptoms</label>
+        <select id="symptoms" name="symptoms" multiple placeholder="Search symptoms, e.g. headache, mild fever, acidity...">
+            {% for s in all_symptoms %}
+            <option value="{{ s }}" {% if symptoms and s in symptoms %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+        <div class="form-text">Type to search, pick as many as you have. Tip: 3 or more symptoms give a better result.</div>
+        {% if message %}<p class="text-danger mt-3 mb-0">{{ message }}</p>{% endif %}
+        <div class="d-flex justify-content-center mt-4">
+            <button type="submit" class="btn btn-main btn-lg px-5">Predict</button>
         </div>
     </form>
 </div>
 
-{% if predicted_disease %}
-<!-- Results -->
-<h4 class="text-center my-4 mt-4">Predicted Results:</h4>
-<div class="container my-4 mt-4">
-    <table class="table">
-        <thead>
-            <tr>
-                <h6>Showing predictions for {{symptoms}}</h6>
-            </tr>
-        </thead>
-        <thead>
-            <tr>
-                <th scope="col">Disease</th>
-                <th scope="col">{{predicted_disease}}</th>
-            </tr>
-        </thead>
+{% if top %}
+<div class="container glass my-4 p-4">
+    <h4 class="mb-1">Predicted results</h4>
+    <p class="text-muted small mb-3">For: {{ symptoms|join(', ') }}</p>
+
+    {% if is_emergency %}
+    <div class="alert alert-danger fw-semibold">
+        This can be an emergency. Call <a href="tel:108" class="alert-link">108</a> (ambulance) now or go to the nearest hospital. Don't wait for an online consult.
+    </div>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        {% for d in top %}
+        <div class="col-md-{{ 12 // top|length if top|length > 1 else 6 }}">
+            <div class="card h-100 {% if loop.first %}border-primary top-card{% endif %}">
+                <div class="card-body">
+                    <div class="small text-muted">{% if loop.first %}Most likely{% else %}Possibility #{{ loop.index }}{% endif %}</div>
+                    <div class="fw-semibold fs-5">{{ d.name }}</div>
+                    <div class="progress mt-2" role="progressbar" aria-valuenow="{{ d.confidence }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar" style="width: {{ d.confidence }}%"></div>
+                    </div>
+                    <div class="small mt-1">{{ d.confidence }}% confidence</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <table class="table table-borderless info-table">
         <tbody>
-            <tr>
-                <th>Description</th>
-                <td>{{ dis_des }}</td>
-            </tr>
-            <tr>
-                <th>Precautions</th>
-                <td>
-                    <ul>
-                        {% for i in my_precautions %}
-                            <li>{{ i }}</li>
-                        {% endfor %}
-                    </ul>
-                </td>
-            </tr>
-            <tr>
-                <th>Medications</th>
-                <td>
-                    <ul>
-                        {% for i in medications %}
-                            <li>{{ i }}</li>
-                        {% endfor %}
-                    </ul>
-                </td>
-            </tr>
-            <tr>
-                <th>Workout</th>
-                <td>
-                    <ul>
-                        {% for i in workout %}
-                            <li>{{ i }}</li>
-                        {% endfor %}
-                    </ul>
-                </td>
-            </tr>
-            <tr>
-                <th>Diet</th>
-                <td>
-                    <ul>
-                        {% for i in my_diet %}
-                            <li>{{ i }}</li>
-                        {% endfor %}
-                    </ul>
-                </td>
-            </tr>
+            <tr><th>Description</th><td>{{ dis_des }}</td></tr>
+            <tr><th>Precautions</th><td><ul>{% for i in my_precautions %}<li>{{ i }}</li>{% endfor %}</ul></td></tr>
+            <tr><th>Medications</th><td><ul>{% for i in medications %}<li>{{ i }}</li>{% endfor %}</ul>
+                <div class="small text-muted">Take medicines only after a doctor's advice.</div></td></tr>
+            <tr><th>Workout</th><td><ul>{% for i in workout %}<li>{{ i }}</li>{% endfor %}</ul></td></tr>
+            <tr><th>Diet</th><td><ul>{% for i in my_diet %}<li>{{ i }}</li>{% endfor %}</ul></td></tr>
         </tbody>
     </table>
 </div>
-{% endif %}
 
-<div class="footer">
-    <h6 class="mt-1 my-1 text-center text-green"><i>Machine Learning Project By: Aayush</i></h6>
+<!-- Nearby doctors -->
+<div class="container glass my-4 p-4" id="doctors"
+     data-speciality="{{ osm_speciality }}" data-specialist="{{ specialist }}"
+     data-emergency="{{ 'true' if is_emergency else 'false' }}"
+     data-fee-min="{{ fee[0] }}" data-fee-max="{{ fee[1] }}">
+    <h4 class="mb-1">Doctors near you</h4>
+    <p class="mb-3">Recommended: <span class="badge text-bg-primary">{{ specialist }}</span></p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-main" id="btn-locate" type="button">Use my location</button>
+        <form class="d-flex gap-2" id="city-form">
+            <input class="form-control" id="city" placeholder="or type area / city, e.g. Kothrud Pune">
+            <button class="btn btn-outline-dark" type="submit">Search</button>
+        </form>
+    </div>
+    <div id="doctor-status" class="small text-muted"></div>
+    <div id="doctor-list" class="row g-3 mt-1"></div>
 </div>
 
+{% if is_mild %}
+<!-- Online consult -->
+<div class="container glass my-4 p-4" id="online">
+    <h4 class="mb-1">Online consult on Google Meet</h4>
+    <p class="small text-muted">For mild problems you can talk to a doctor from home. The doctor shares the Google Meet link before your slot.</p>
+    <div class="row g-3">
+        {% for doc in online_doctors %}
+        <div class="col-md-6">
+            <div class="card h-100 {% if doc.earliest %}border-success{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="fw-semibold">{{ doc.name }}</div>
+                            <div class="small text-muted">{{ doc.speciality }}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-semibold">₹{{ doc.fee }}</div>
+                            {% if doc.earliest %}<span class="badge text-bg-success">Earliest available</span>{% endif %}
+                        </div>
+                    </div>
+                    {% if doc.slots %}
+                    <form class="book-form mt-3" data-doctor="{{ doc.id }}" data-disease="{{ predicted_disease }}">
+                        <select class="form-select form-select-sm mb-2" name="slot" required>
+                            {% for s in doc.slots %}<option value="{{ s.value }}">{{ s.label }}</option>{% endfor %}
+                        </select>
+                        <div class="d-flex gap-2">
+                            <input class="form-control form-control-sm" name="name" placeholder="Your name" required>
+                            <input class="form-control form-control-sm" name="phone" placeholder="Phone" required pattern="[0-9+ ]{10,15}">
+                        </div>
+                        <button class="btn btn-sm btn-success mt-2 w-100" type="submit">Book slot</button>
+                        <div class="book-msg small mt-2"></div>
+                    </form>
+                    {% else %}
+                    <div class="small text-muted mt-3">No free slots in the next 2 days.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endif %}
+</main>
+
+<div class="footer">
+    <h6 class="m-0 text-center w-100"><i>Machine Learning Project By: Aayush</i></h6>
+    <div class="small text-center w-100">For education only. Not a substitute for a real doctor.</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script>
+new TomSelect('#symptoms', {plugins: ['remove_button'], maxOptions: 200, create: false});
+</script>
+<script src="{{ url_for('static', filename='doctors.js') }}"></script>
 </body>
 </html>

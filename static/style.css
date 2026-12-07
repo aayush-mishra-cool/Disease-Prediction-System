@@ -1,0 +1,39 @@
+body {
+    background-image: url('bgCover.jpg');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    background-color: rgba(0, 0, 0, 0.15);
+    background-blend-mode: overlay;
+    min-height: 100vh;
+}
+.app-nav {
+    background-image: linear-gradient(to bottom, #10045F, #3424A1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+.myimg { width: 44px; height: 44px; margin-right: 10px; padding: 4px; }
+.glass {
+    background-color: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+}
+.btn-main { background-color: #10045F; color: #fff; border: none; }
+.btn-main:hover, .btn-main:focus { background-color: #3424A1; color: #fff; }
+.top-card { box-shadow: 0 0 0 2px rgba(13, 110, 253, .25); }
+.info-table th { width: 140px; white-space: nowrap; }
+.info-table ul { margin-bottom: 0; padding-left: 1.1rem; }
+.doc-card .badge { font-weight: 500; }
+.footer {
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    padding: 6px 10px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 10;
+}
+@media (max-width: 576px) {
+    .info-table th { width: auto; display: block; padding-bottom: 0; }
+    .info-table td { display: block; }
+}

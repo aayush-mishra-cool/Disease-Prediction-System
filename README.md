@@ -12,6 +12,11 @@ A machine learning-powered web application that predicts diseases based on user-
   - Dietary recommendations
   - Exercise and workout plans
   - Preventive precautions
+- **Top 3 Predictions**: Shows the 3 most likely diseases with a confidence %
+- **Symptom Picker**: Searchable multi-select dropdown, no typing mistakes
+- **Nearby Doctors**: Finds 5-10 doctors, clinics and hospitals near your location (or a typed city) using free OpenStreetMap data, with the right specialist, distance, travel time, fastest-to-reach doctor, timings (when listed) and typical fees
+- **Online Consult (Google Meet)**: For mild diseases, book a slot with an online doctor; the admin adds a Google Meet link that the patient sees on their booking page
+- **Emergency Alert**: For heart attack and paralysis, shows a "call 108" warning and hospitals only
 - **User-Friendly Web Interface**: Clean, responsive design with Bootstrap
 - **Real-time Predictions**: Instant results through Flask web application
 
@@ -69,6 +74,14 @@ The system uses comprehensive medical datasets containing:
    ```
    http://localhost:5000
    ```
+
+### Admin panel (online consults)
+Open `http://localhost:5000/admin` and log in with the admin password. Set your own password before running:
+```bash
+export ADMIN_PASSWORD="your-strong-password"   # default is admin123, change it!
+export SECRET_KEY="any-long-random-text"
+```
+Bookings are saved in `bookings.db` (SQLite). The online doctors in `doctors.py` are sample doctors for the demo: replace them with real ones.
 
 ## 📱 Usage
 

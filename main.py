@@ -1,124 +1,239 @@
-from flask import Flask, request, render_template, jsonify  # Import jsonify
-import numpy as np
-import pandas as pd
-import pickle
-from fuzzywuzzy import process
 import ast
 import os
+import sqlite3
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pandas as pd
+from flask import Flask, abort, jsonify, redirect, render_template, request, session, url_for
+from fuzzywuzzy import process
+from sklearn.ensemble import RandomForestClassifier
+
+import doctors as D
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "change-me-in-production")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
+TZ = ZoneInfo("Asia/Kolkata")
+DB_PATH = os.environ.get("DB_PATH", "bookings.db")
 
 
+def norm(name):
+    """Normalise a disease name so all CSV files match each other
+    (they differ in spaces and spelling, e.g. 'Diabetes ' vs 'Diabetes')."""
+    return " ".join(str(name).split()).replace("diseae", "disease").lower()
 
-# Loading the datasets from Kaggle website
 
-sym_des = pd.read_csv("dataset/symptoms_df.csv")
-precautions = pd.read_csv("dataset/precautions_df.csv")
-workout = pd.read_csv("dataset/workout_df.csv")
+# ---------- Data ----------
+training = pd.read_csv("dataset/Training.csv")
 description = pd.read_csv("dataset/description.csv")
+precautions = pd.read_csv("dataset/precautions_df.csv")
 medications = pd.read_csv("dataset/medications.csv")
 diets = pd.read_csv("dataset/diets.csv")
+workout = pd.read_csv("dataset/workout_df.csv").rename(columns={"disease": "Disease"})
+for df in (description, precautions, medications, diets, workout):
+    df["key"] = df["Disease"].map(norm)
 
-Rf = pickle.load(open('model/RandomForest.pkl','rb'))
+# Pretty display name for each disease, taken from description.csv.
+DISPLAY = {k: " ".join(n.split()) for k, n in zip(description["key"], description["Disease"])}
 
+SYMPTOM_COLUMNS = [c for c in training.columns if c != "prognosis"]
+# 'skin_rash' -> 'skin rash'
+SYMPTOM_LABELS = [" ".join(c.replace("_", " ").split()) for c in SYMPTOM_COLUMNS]
+SYMPTOM_INDEX = {label: i for i, label in enumerate(SYMPTOM_LABELS)}
+# The CSV has a duplicate column "fluid_overload.1": hide it from the picker.
+SYMPTOM_CHOICES = sorted(l for l in SYMPTOM_LABELS if not l.endswith(".1"))
 
-# Here we make a dictionary of symptoms and diseases and preprocess it
-
-symptoms_list = {'itching': 0, 'skin_rash': 1, 'nodal_skin_eruptions': 2, 'continuous_sneezing': 3, 'shivering': 4, 'chills': 5, 'joint_pain': 6, 'stomach_pain': 7, 'acidity': 8, 'ulcers_on_tongue': 9, 'muscle_wasting': 10, 'vomiting': 11, 'burning_micturition': 12, 'spotting_ urination': 13, 'fatigue': 14, 'weight_gain': 15, 'anxiety': 16, 'cold_hands_and_feets': 17, 'mood_swings': 18, 'weight_loss': 19, 'restlessness': 20, 'lethargy': 21, 'patches_in_throat': 22, 'irregular_sugar_level': 23, 'cough': 24, 'high_fever': 25, 'sunken_eyes': 26, 'breathlessness': 27, 'sweating': 28, 'dehydration': 29, 'indigestion': 30, 'headache': 31, 'yellowish_skin': 32, 'dark_urine': 33, 'nausea': 34, 'loss_of_appetite': 35, 'pain_behind_the_eyes': 36, 'back_pain': 37, 'constipation': 38, 'abdominal_pain': 39, 'diarrhoea': 40, 'mild_fever': 41, 'yellow_urine': 42, 'yellowing_of_eyes': 43, 'acute_liver_failure': 44, 'fluid_overload': 45, 'swelling_of_stomach': 46, 'swelled_lymph_nodes': 47, 'malaise': 48, 'blurred_and_distorted_vision': 49, 'phlegm': 50, 'throat_irritation': 51, 'redness_of_eyes': 52, 'sinus_pressure': 53, 'runny_nose': 54, 'congestion': 55, 'chest_pain': 56, 'weakness_in_limbs': 57, 'fast_heart_rate': 58, 'pain_during_bowel_movements': 59, 'pain_in_anal_region': 60, 'bloody_stool': 61, 'irritation_in_anus': 62, 'neck_pain': 63, 'dizziness': 64, 'cramps': 65, 'bruising': 66, 'obesity': 67, 'swollen_legs': 68, 'swollen_blood_vessels': 69, 'puffy_face_and_eyes': 70, 'enlarged_thyroid': 71, 'brittle_nails': 72, 'swollen_extremeties': 73, 'excessive_hunger': 74, 'extra_marital_contacts': 75, 'drying_and_tingling_lips': 76, 'slurred_speech': 77, 'knee_pain': 78, 'hip_joint_pain': 79, 'muscle_weakness': 80, 'stiff_neck': 81, 'swelling_joints': 82, 'movement_stiffness': 83, 'spinning_movements': 84, 'loss_of_balance': 85, 'unsteadiness': 86, 'weakness_of_one_body_side': 87, 'loss_of_smell': 88, 'bladder_discomfort': 89, 'foul_smell_of urine': 90, 'continuous_feel_of_urine': 91, 'passage_of_gases': 92, 'internal_itching': 93, 'toxic_look_(typhos)': 94, 'depression': 95, 'irritability': 96, 'muscle_pain': 97, 'altered_sensorium': 98, 'red_spots_over_body': 99, 'belly_pain': 100, 'abnormal_menstruation': 101, 'dischromic _patches': 102, 'watering_from_eyes': 103, 'increased_appetite': 104, 'polyuria': 105, 'family_history': 106, 'mucoid_sputum': 107, 'rusty_sputum': 108, 'lack_of_concentration': 109, 'visual_disturbances': 110, 'receiving_blood_transfusion': 111, 'receiving_unsterile_injections': 112, 'coma': 113, 'stomach_bleeding': 114, 'distention_of_abdomen': 115, 'history_of_alcohol_consumption': 116, 'fluid_overload.1': 117, 'blood_in_sputum': 118, 'prominent_veins_on_calf': 119, 'palpitations': 120, 'painful_walking': 121, 'pus_filled_pimples': 122, 'blackheads': 123, 'scurring': 124, 'skin_peeling': 125, 'silver_like_dusting': 126, 'small_dents_in_nails': 127, 'inflammatory_nails': 128, 'blister': 129, 'red_sore_around_nose': 130, 'yellow_crust_ooze': 131}
-diseases_list = {15: 'Fungal infection', 4: 'Allergy', 16: 'GERD', 9: 'Chronic cholestasis', 14: 'Drug Reaction', 33: 'Peptic ulcer diseae', 1: 'AIDS', 12: 'Diabetes ', 17: 'Gastroenteritis', 6: 'Bronchial Asthma', 23: 'Hypertension ', 30: 'Migraine', 7: 'Cervical spondylosis', 32: 'Paralysis (brain hemorrhage)', 28: 'Jaundice', 29: 'Malaria', 8: 'Chicken pox', 11: 'Dengue', 37: 'Typhoid', 40: 'hepatitis A', 19: 'Hepatitis B', 20: 'Hepatitis C', 21: 'Hepatitis D', 22: 'Hepatitis E', 3: 'Alcoholic hepatitis', 36: 'Tuberculosis', 10: 'Common Cold', 34: 'Pneumonia', 13: 'Dimorphic hemmorhoids(piles)', 18: 'Heart attack', 39: 'Varicose veins', 26: 'Hypothyroidism', 24: 'Hyperthyroidism', 25: 'Hypoglycemia', 31: 'Osteoarthristis', 5: 'Arthritis', 0: '(vertigo) Paroymsal  Positional Vertigo', 2: 'Acne', 38: 'Urinary tract infection', 35: 'Psoriasis', 27: 'Impetigo'}
-
-symptoms_list_processed = {symptom.replace('_', ' ').lower(): value for symptom, value in symptoms_list.items()}
-
-# Here we created a function (information) to extract information from all the datasets
-
-def information(predicted_dis):
-    disease_desciption = description[description['Disease'] == predicted_dis]['Description']
-    disease_desciption = " ".join([w for w in disease_desciption])
-
-    disease_precautions = precautions[precautions['Disease'] == predicted_dis][['Precaution_1', 'Precaution_2', 'Precaution_3', 'Precaution_4']]
-    disease_precautions = [col for col in disease_precautions.values]
-
-    disease_medications = medications[medications['Disease'] == predicted_dis]['Medication']
-    disease_medications = [med for med in disease_medications.values]
-
-    disease_diet = diets[diets['Disease'] == predicted_dis]['Diet']
-    disease_diet = [die for die in disease_diet.values]
-
-    disease_workout = workout[workout['disease'] == predicted_dis] ['workout']
+# ---------- Model ----------
+# Trained at start-up (takes about a second) so it always matches the installed
+# scikit-learn version, instead of loading an old pickle.
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(training[SYMPTOM_COLUMNS].values, training["prognosis"].map(norm))
 
 
-    return disease_desciption, disease_precautions, disease_medications, disease_diet, disease_workout
+def predict_top(symptoms, k=3):
+    vec = np.zeros(len(SYMPTOM_COLUMNS))
+    for s in symptoms:
+        vec[SYMPTOM_INDEX[s]] = 1
+    proba = model.predict_proba([vec])[0]
+    # Keep the best one, plus others only if the model gives them at least 1%.
+    order = [i for n, i in enumerate(np.argsort(proba)[::-1][:k]) if n == 0 or proba[i] >= 0.01]
+    return [{"key": model.classes_[i], "name": DISPLAY.get(model.classes_[i], model.classes_[i]),
+             "confidence": round(float(proba[i]) * 100, 1)} for i in order]
 
 
-# This is the function that passes the user input symptoms to our Model
-def predicted_value(patient_symptoms):
-    i_vector = np.zeros(len(symptoms_list_processed))
-    for i in patient_symptoms:
-        i_vector[symptoms_list_processed[i]] = 1
-    return diseases_list[Rf.predict([i_vector])[0]]
+def as_list(value):
+    try:
+        return list(ast.literal_eval(value))
+    except (ValueError, SyntaxError):
+        return [value]
 
-# Function to correct the spellings of the symptom (if any)
+
+def information(key):
+    def rows(df):
+        return df[df["key"] == key]
+
+    desc = " ".join(rows(description)["Description"])
+    prec = rows(precautions)[["Precaution_1", "Precaution_2", "Precaution_3", "Precaution_4"]]
+    prec = [p for p in prec.values[0] if isinstance(p, str)] if len(prec) else []
+    meds = as_list(rows(medications)["Medication"].iloc[0]) if len(rows(medications)) else []
+    diet = as_list(rows(diets)["Diet"].iloc[0]) if len(rows(diets)) else []
+    work = list(rows(workout)["workout"])
+    return desc, prec, meds, diet, work
+
+
 def correct_spelling(symptom):
-    closest_match, score = process.extractOne(symptom, symptoms_list_processed.keys())
-    # If the similarity score is above a certain threshold, consider it a match
-    if score >= 80:
-        return closest_match
-    else:
-        return None
-
-@app.route('/predict', methods=['GET', 'POST'])
-def home():
-    if request.method == 'POST':
-        symptoms = request.form.get('symptoms')
-        if symptoms == "Symptoms":
-            message = "Please either write symptoms or you have written misspelled symptoms"
-            return render_template('index.html', message=message)
-        else:
-            # Split the user's input into a list of symptoms (assuming they are comma-separated)
-            patient_symptoms = [s.strip() for s in symptoms.split(',')]
-            # Remove any extra characters, if any
-            patient_symptoms = [symptom.strip("[]' ") for symptom in patient_symptoms]
-
-            # Correct the spelling of symptoms
-            corrected_symptoms = []
-            for symptom in patient_symptoms:
-                corrected_symptom = correct_spelling(symptom)
-                if corrected_symptom:
-                    corrected_symptoms.append(corrected_symptom)
-                else:
-                    message = f"Symptom '{symptom}' not found in the database."
-                    return render_template('index.html', message=message)
-
-            # Predict the disease using corrected symptoms
-            predicted_disease = predicted_value(corrected_symptoms)
-            dis_des, precautions, medications, rec_diet, workout = information(predicted_disease)
-
-            my_precautions = []
-            for i in precautions[0]:
-                my_precautions.append(i)
-            
-            #converting the string into a list format before returning to the frontend
-            medication_list = ast.literal_eval(medications[0])
-            medications = []
-            for item in medication_list:
-                medications.append(item)
-            
-            diet_list = ast.literal_eval(rec_diet[0])
-            rec_diet = []
-            for item in diet_list:
-                rec_diet.append(item)
-            return render_template('index.html', symptoms=corrected_symptoms, predicted_disease=predicted_disease, dis_des=dis_des,
-                                   my_precautions=my_precautions, medications=medications, my_diet=rec_diet,
-                                   workout=workout)
-
-    return render_template('index.html')
+    match, score = process.extractOne(symptom, SYMPTOM_CHOICES)
+    return match if score >= 80 else None
 
 
+# ---------- Online consult bookings ----------
+def db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
 
-# about view function and path
-@app.route('/')
+
+with db() as conn:
+    conn.execute("""CREATE TABLE IF NOT EXISTS bookings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        doctor_id INTEGER NOT NULL, slot TEXT NOT NULL,
+        patient_name TEXT NOT NULL, phone TEXT NOT NULL, disease TEXT,
+        meet_link TEXT, created_at TEXT NOT NULL,
+        UNIQUE (doctor_id, slot))""")
+
+
+def doctor_by_id(doc_id):
+    return next((d for d in D.ONLINE_DOCTORS if d["id"] == doc_id), None)
+
+
+def free_slots(doc, days=2, limit=6):
+    """Next free online slots for a doctor, in India time."""
+    now = datetime.now(TZ)
+    with db() as conn:
+        taken = {r["slot"] for r in conn.execute("SELECT slot FROM bookings WHERE doctor_id=?", (doc["id"],))}
+    out = []
+    for day in range(days + 1):
+        date = (now + timedelta(days=day)).date()
+        for start, end in doc["hours"]:
+            t = datetime.combine(date, datetime.strptime(start, "%H:%M").time(), TZ)
+            stop = datetime.combine(date, datetime.strptime(end, "%H:%M").time(), TZ)
+            while t < stop:
+                if t > now + timedelta(minutes=15) and t.isoformat() not in taken:
+                    out.append(t)
+                    if len(out) >= limit:
+                        return out
+                t += timedelta(minutes=D.SLOT_MINUTES)
+    return out
+
+
+def online_panel(specialist):
+    panel = []
+    for doc in D.ONLINE_DOCTORS:
+        slots = free_slots(doc)
+        panel.append({**doc, "slots": [{"value": s.isoformat(), "label": s.strftime("%a %d %b, %I:%M %p")} for s in slots]})
+    # Doctors of the right speciality first, then whoever is free soonest.
+    panel.sort(key=lambda d: (d["speciality"].split()[0] not in specialist,
+                              d["slots"][0]["value"] if d["slots"] else "9999"))
+    with_slots = [d for d in panel if d["slots"]]
+    if with_slots:
+        min(with_slots, key=lambda d: d["slots"][0]["value"])["earliest"] = True
+    return panel
+
+
+# ---------- Routes ----------
+@app.route("/")
 def index():
-    return render_template('index.html')
+    return render_template("index.html", all_symptoms=SYMPTOM_CHOICES)
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)))
+
+@app.route("/predict", methods=["GET", "POST"])
+def predict():
+    if request.method == "GET":
+        return redirect(url_for("index"))
+
+    raw = request.form.getlist("symptoms")
+    if len(raw) == 1 and "," in raw[0]:  # typed as "a, b, c"
+        raw = raw[0].split(",")
+    raw = [s.strip().strip("[]' ").replace("_", " ") for s in raw if s.strip()]
+    if not raw:
+        return render_template("index.html", all_symptoms=SYMPTOM_CHOICES,
+                               message="Please select at least one symptom.")
+
+    corrected = []
+    for s in raw:
+        c = correct_spelling(s)
+        if not c:
+            return render_template("index.html", all_symptoms=SYMPTOM_CHOICES,
+                                   message=f"Symptom '{s}' not found in the database.")
+        if c not in corrected:
+            corrected.append(c)
+
+    top = predict_top(corrected)
+    key = top[0]["key"]
+    dis_des, my_precautions, meds, diet, work = information(key)
+    specialist, osm_speciality = D.SPECIALIST.get(key, ("General Physician", "general"))
+    fee = D.FEE_RANGE.get(osm_speciality, D.FEE_RANGE["general"])
+
+    return render_template(
+        "index.html", all_symptoms=SYMPTOM_CHOICES, symptoms=corrected, top=top,
+        predicted_disease=top[0]["name"], disease_key=key, dis_des=dis_des,
+        my_precautions=my_precautions, medications=meds, my_diet=diet, workout=work,
+        specialist=specialist, osm_speciality=osm_speciality, fee=fee,
+        is_mild=key in D.MILD, is_emergency=key in D.EMERGENCY,
+        online_doctors=online_panel(specialist) if key in D.MILD else [])
+
+
+@app.route("/api/book", methods=["POST"])
+def book():
+    data = request.get_json(silent=True) or request.form
+    doc = doctor_by_id(int(data.get("doctor_id", 0) or 0))
+    name = (data.get("name") or "").strip()
+    phone = (data.get("phone") or "").strip()
+    slot = data.get("slot") or ""
+    if not doc or not name or not phone:
+        return jsonify(error="Name, phone and doctor are required."), 400
+    if slot not in {s.isoformat() for s in free_slots(doc, limit=200)}:
+        return jsonify(error="This slot is no longer free. Please pick another."), 409
+    try:
+        with db() as conn:
+            cur = conn.execute(
+                "INSERT INTO bookings (doctor_id, slot, patient_name, phone, disease, created_at) VALUES (?,?,?,?,?,?)",
+                (doc["id"], slot, name, phone, data.get("disease", ""), datetime.now(TZ).isoformat()))
+    except sqlite3.IntegrityError:
+        return jsonify(error="This slot was just booked. Please pick another."), 409
+    return jsonify(id=cur.lastrowid, status_url=url_for("booking_status", booking_id=cur.lastrowid))
+
+
+@app.route("/booking/<int:booking_id>")
+def booking_status(booking_id):
+    with db() as conn:
+        b = conn.execute("SELECT * FROM bookings WHERE id=?", (booking_id,)).fetchone()
+    if not b:
+        abort(404)
+    slot = datetime.fromisoformat(b["slot"]).strftime("%A %d %B, %I:%M %p")
+    return render_template("booking.html", b=b, doc=doctor_by_id(b["doctor_id"]), slot=slot)
+
+
+@app.route("/admin", methods=["GET", "POST"])
+def admin():
+    if request.method == "POST" and "password" in request.form:
+        session["admin"] = request.form["password"] == ADMIN_PASSWORD
+    if not session.get("admin"):
+        return render_template("admin.html", login=True)
+    if request.method == "POST" and "booking_id" in request.form:
+        link = request.form.get("meet_link", "").strip()
+        if link and not link.startswith("https://"):
+            link = ""  # only allow real https links (blocks javascript: links)
+        with db() as conn:
+            conn.execute("UPDATE bookings SET meet_link=? WHERE id=?", (link, request.form["booking_id"]))
+    with db() as conn:
+        rows = conn.execute("SELECT * FROM bookings ORDER BY slot").fetchall()
+    bookings = [{**dict(r), "doctor": (doctor_by_id(r["doctor_id"]) or {}).get("name", "?"),
+                 "slot_label": datetime.fromisoformat(r["slot"]).strftime("%a %d %b, %I:%M %p")} for r in rows]
+    return render_template("admin.html", bookings=bookings)
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=os.environ.get("DEBUG") == "1")
