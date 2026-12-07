@@ -32,26 +32,26 @@
     </div>
 
     <section class="band mt-5">
-        <h2 class="display-2 mb-3">What to do next</h2>
-        <div class="next">
+        <h2 class="display-2 mb-3 r3d">What to do next</h2>
+        <div class="next" style="perspective:1200px">
             {% if ctx %}
-            <a href="/doctors?d={{ ctx.key|urlencode }}" class="{{ 'is-urgent' if ctx.is_emergency }}">
+            <a href="/doctors?d={{ ctx.key|urlencode }}" class="tilt r3d {{ 'is-urgent' if ctx.is_emergency }}">
                 <i class="bi bi-geo-alt"></i><span class="t">{{ 'Nearest hospitals' if ctx.is_emergency else 'Doctors near you' }}</span>
                 <span class="d">{{ ctx.specialist }} on the map, fee about ₹{{ ctx.fee[0] }} to ₹{{ ctx.fee[1] }}.</span>
             </a>
             {% endif %}
             {% if ctx and ctx.is_mild %}
-            <a href="/consult?d={{ ctx.key|urlencode }}">
+            <a href="/consult?d={{ ctx.key|urlencode }}" class="tilt r3d">
                 <i class="bi bi-camera-video"></i><span class="t">Online consult</span>
                 <span class="d">Google Meet with a doctor, 20-30 min, from home.</span>
             </a>
             {% endif %}
-            <a href="/chat?about={{ predicted_disease|urlencode }}">
+            <a href="/chat?about={{ predicted_disease|urlencode }}" class="tilt r3d">
                 <i class="bi bi-chat-square-text"></i><span class="t">Ask AI</span>
                 <span class="d">Questions about {{ predicted_disease }} in your language, by voice or text.</span>
             </a>
             {% if not (ctx and ctx.is_mild) %}
-            <a href="/check"><i class="bi bi-arrow-counterclockwise"></i><span class="t">Check again</span><span class="d">Add more symptoms for a better result.</span></a>
+            <a href="/check" class="tilt r3d"><i class="bi bi-arrow-counterclockwise"></i><span class="t">Check again</span><span class="d">Add more symptoms for a better result.</span></a>
             {% endif %}
         </div>
     </section>
@@ -59,7 +59,7 @@
     <section class="band">
         <h2 class="display-2 mb-3">About {{ predicted_disease }}</h2>
         <p class="lede" style="max-width:68ch">{{ info.description }}</p>
-        <div class="facts">
+        <div class="facts r3d">
             {% for title, items in [('Precautions', info.precautions), ('Medicines to ask about', info.medications), ('Diet', info.diet), ('Lifestyle', info.workout[:6])] %}
             {% if items %}
             <div>

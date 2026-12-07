@@ -16,9 +16,9 @@
     <p class="status mb-4">For <b>{{ ctx.name }}</b>. Doctors who match come first.</p>
     {% endif %}
 
-    <div class="doc-grid">
+    <div class="doc-grid" style="perspective:1200px">
         {% for doc in online_doctors %}
-        <div class="consult-card {{ 'is-earliest' if doc.earliest }}">
+        <div class="consult-card tilt r3d {{ 'is-earliest' if doc.earliest }}">
             <div class="who">
                 <div>
                     <h3>{{ doc.name }}</h3>

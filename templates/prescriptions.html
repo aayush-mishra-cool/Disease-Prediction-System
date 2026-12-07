@@ -8,7 +8,7 @@
     </header>
 
     <div class="rx-grid">
-        <form class="panel rx-form" method="post" action="/prescriptions" enctype="multipart/form-data">
+        <form class="panel rx-form r3d" method="post" action="/prescriptions" enctype="multipart/form-data">
             <h2 class="section-title mb-3">Add a past prescription</h2>
             <div class="row g-3">
                 <div class="col-sm-6"><label class="label" for="doctor_name">Doctor's name</label>
@@ -49,7 +49,7 @@
         <section>
             <h2 class="section-title mb-3">{{ rx|length }} saved</h2>
             {% for r in rx %}
-            <article class="rx-card">
+            <article class="rx-card r3d">
                 <div class="d-flex justify-content-between gap-3">
                     <div>
                         <div class="rx-title">{{ r.diagnosis or 'Prescription' }}</div>

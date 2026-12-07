@@ -1,44 +1,70 @@
 {% extends "base.html" %}
 {% block title %}MediPredict: find what's wrong, then the right doctor{% endblock %}
 {% block content %}
-<section class="hero">
-    <div class="container">
-        <div class="grid">
-            <div class="reveal">
+<section class="tour">
+    <div class="container tour-grid">
+        <div class="tour-steps">
+            <div class="tour-step tour-hero" data-tour-step="all">
                 <h1 class="display">Tell us how you feel.</h1>
-                <p class="lede">Pick your symptoms and see the problem area on the body, with the right doctor near you.</p>
+                <p class="lede">Pick your symptoms and see the problem inside a 3D body, with the right doctor near you.</p>
                 <div class="actions">
                     <a href="/check" class="btn btn-main btn-lg">Start symptom check</a>
                     <a href="/chat" class="btn btn-soft btn-lg"><i class="bi bi-mic me-2"></i>Speak to AI</a>
                 </div>
+                <p class="scroll-cue"><i class="bi bi-mouse me-2"></i>Scroll to go inside the body</p>
             </div>
-            <div>
-                {% set tall = true %}
-                {% include "_body.html" %}
+
+            <div class="tour-step" data-tour-step="brain" data-tour-sub="headache, dizziness, low mood" data-tour-dist="0.8">
+                <span class="tour-n">01</span>
+                <h2 class="display-2">Brain</h2>
+                <p>Headache that keeps coming back, spinning, poor sleep or feeling low. These point to migraine, vertigo, anxiety or depression.</p>
+                <a class="btn-line" href="/check">Check head symptoms</a>
             </div>
+            <div class="tour-step" data-tour-step="lungs" data-tour-sub="cough, breathlessness" data-tour-dist="1.1">
+                <span class="tour-n">02</span>
+                <h2 class="display-2">Lungs</h2>
+                <p>Cough with phlegm, wheezing or getting breathless. The model checks for cold, flu, asthma, bronchitis, pneumonia, TB and COVID-19.</p>
+                <a class="btn-line" href="/check">Check breathing symptoms</a>
+            </div>
+            <div class="tour-step" data-tour-step="heart" data-tour-sub="chest pain, fast heartbeat" data-tour-dist="0.75" data-tour-side="-0.3">
+                <span class="tour-n">03</span>
+                <h2 class="display-2">Heart</h2>
+                <p>Chest pain, sweating and a racing heartbeat can be a heart attack. Do not wait for a website: call <a href="tel:108">108</a>.</p>
+                <a class="btn-line" href="/doctors?d=heart%20attack">Nearest hospitals</a>
+            </div>
+            <div class="tour-step" data-tour-step="stomach" data-tour-sub="acidity, vomiting, stomach pain" data-tour-dist="0.85">
+                <span class="tour-n">04</span>
+                <h2 class="display-2">Stomach and liver</h2>
+                <p>Acidity, vomiting, loose motions or yellow eyes. GERD, gastritis, food poisoning, jaundice and hepatitis live here.</p>
+                <a class="btn-line" href="/check">Check stomach symptoms</a>
+            </div>
+            <div class="tour-step" data-tour-step="joints" data-tour-sub="joint pain, swelling" data-tour-dist="1.9">
+                <span class="tour-n">05</span>
+                <h2 class="display-2">Bones and joints</h2>
+                <p>Painful knees, swollen joints or back pain. Arthritis, gout, sciatica and chikungunya show up this way.</p>
+                <a class="btn-line" href="/check">Check joint symptoms</a>
+            </div>
+            <div class="tour-step tour-end" data-tour-step="all">
+                <h2 class="display-2">Your turn.</h2>
+                <p>{{ n_diseases }} diseases, {{ n_symptoms }} symptoms. Pick yours and we show where it is and who to see.</p>
+                <a href="/check" class="btn btn-main btn-lg">Start symptom check</a>
+            </div>
+        </div>
+        <div class="tour-stage">
+            {% set tall = true %}
+            {% include "_body.html" %}
         </div>
     </div>
 </section>
 
 <section class="band">
     <div class="container">
-        <h2 class="display-2 mb-5">Three steps, about a minute.</h2>
-        <ol class="step-list p-0 m-0">
-            <li><h3>Pick symptoms</h3><p>Search from {{ n_symptoms }} symptoms across {{ n_diseases }} diseases, or type in Hinglish in the chat. Each one lights up on the body.</p></li>
-            <li><h3>See the result</h3><p>The three most likely diseases, the problem area, precautions, diet and medicines to ask about.</p></li>
-            <li><h3>Reach a doctor</h3><p>The right specialist on a map near you, or a 20-30 min Google Meet consult for minor problems.</p></li>
-        </ol>
-    </div>
-</section>
-
-<section class="band">
-    <div class="container">
-        <h2 class="display-2 mb-4">Everything else</h2>
-        <div class="tool-rows">
-            <a href="/doctors"><i class="bi bi-geo-alt"></i><span><span class="t d-block">Doctors near you</span><span class="d">Clinics and hospitals on a map, with timing, fees and reviews.</span></span><i class="bi bi-arrow-right go"></i></a>
-            <a href="/consult"><i class="bi bi-camera-video"></i><span><span class="t d-block">Online consult</span><span class="d">Book a Google Meet slot for fever, cough, cold and other minor problems.</span></span><i class="bi bi-arrow-right go"></i></a>
-            <a href="/health-check"><i class="bi bi-clipboard2-pulse"></i><span><span class="t d-block">Health check</span><span class="d">BMI, blood pressure, sugar, pulse and oxygen in one form.</span></span><i class="bi bi-arrow-right go"></i></a>
-            <a href="/history"><i class="bi bi-journal-medical"></i><span><span class="t d-block">History and prescriptions</span><span class="d">Past results, uploaded prescriptions and bookings.</span></span><i class="bi bi-arrow-right go"></i></a>
+        <h2 class="display-2 mb-4 r3d">Everything else</h2>
+        <div class="tile-grid">
+            <a class="tile tilt r3d" href="/doctors"><i class="bi bi-geo-alt"></i><span class="t">Doctors near you</span><span class="d">Clinics and hospitals on a map, with timing, fees and reviews.</span></a>
+            <a class="tile tilt r3d" href="/consult"><i class="bi bi-camera-video"></i><span class="t">Online consult</span><span class="d">Google Meet with a doctor for fever, cough and other minor problems.</span></a>
+            <a class="tile tilt r3d" href="/health-check"><i class="bi bi-clipboard2-pulse"></i><span class="t">Health check</span><span class="d">BMI, blood pressure, sugar, pulse and oxygen in one form.</span></a>
+            <a class="tile tilt r3d" href="/prescriptions"><i class="bi bi-file-earmark-medical"></i><span class="t">Prescriptions</span><span class="d">Every doctor's prescription, medicine and dose in one place.</span></a>
         </div>
     </div>
 </section>

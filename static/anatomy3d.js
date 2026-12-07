@@ -325,7 +325,7 @@ function start() {
     canvasBox.appendChild(hint);
 
     // ---------- state ----------
-    let onSet = new Set(), hitSet = new Set(), focus = null;
+    let onSet = new Set(), hitSet = new Set(), focus = null, hitColor = 0xff2a1a;
     const center = (id) => {
         const box = new THREE.Box3().setFromObject(parts[id].group);
         return box.getCenter(new THREE.Vector3());
@@ -338,7 +338,7 @@ function start() {
             const hit = hitSet.has(id), on = onSet.has(id);
             p.meshes.forEach((m) => {
                 const mat = m.material, base = m.userData.base;
-                mat.emissive.setHex(hit ? 0xff2a1a : on ? 0xffa000 : 0x000000);
+                mat.emissive.setHex(hit ? hitColor : on ? 0xffa000 : 0x000000);
                 mat.emissiveIntensity = hit ? 0.9 : on ? 0.55 : 0;
                 const fade = dimOthers && !hit;
                 const isBone = ['frame', 'spine', 'joints'].includes(id);
@@ -377,11 +377,48 @@ function start() {
     }
 
     let fly = null;
-    function flyTo(target, dist) {
+    function flyTo(target, dist, side = 0.32) {
         controls.autoRotate = false;
         const from = {t: controls.target.clone(), p: camera.position.clone()};
-        const toP = target.clone().add(v(0.32 * dist, 0.12 * dist, dist));
+        const toP = target.clone().add(v(side * dist, 0.12 * dist, dist));
         fly = {from, to: {t: target.clone(), p: toP}, start: performance.now(), ms: reduce ? 1 : 1600};
+    }
+
+    // ---------- scroll tour (home page) ----------
+    // Each [data-tour-step] block names a body part; when it scrolls into view the
+    // camera flies to that organ and it glows. "all" shows the whole body turning.
+    const steps = document.querySelectorAll('[data-tour-step]');
+    if (steps.length && !hit.length) {
+        panel.classList.add('is-tour');
+        let current = null;
+        const go = (el) => {
+            const id = el.dataset.tourStep;
+            if (id === current) return;
+            current = id;
+            steps.forEach((s) => s.classList.toggle('is-active', s === el));
+            if (id === 'all' || !parts[id]) {
+                hitSet = new Set(); focus = null; paint();
+                const st = document.getElementById('scan-status');
+                if (st) st.textContent = 'Whole body';
+                overlay.classList.remove('is-on'); tag.classList.remove('is-on');
+                flyTo(v(0, 0.95, 0), 3.35, 0);
+                setTimeout(() => { if (current === id) controls.autoRotate = !reduce; }, reduce ? 0 : 1700);
+                return;
+            }
+            hitColor = 0x2fd6c2;
+            const st = document.getElementById('scan-status');
+            if (st) st.textContent = 'Inside: ' + parts[id].label;
+            hitSet = new Set([id]);
+            paint();
+            focus = {id, label: parts[id].label, sub: el.dataset.tourSub || ''};
+            overlay.classList.remove('is-on'); tag.classList.remove('is-on');
+            flyTo(center(id), Number(el.dataset.tourDist || 1.1), Number(el.dataset.tourSide || 0.32));
+        };
+        const io = new IntersectionObserver((entries) => {
+            const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+            if (visible) go(visible.target);
+        }, {rootMargin: '-40% 0px -40% 0px'});
+        steps.forEach((s) => io.observe(s));
     }
 
     // ---------- hover ----------
@@ -441,7 +478,8 @@ function start() {
             heart.scale.setScalar(beat);
             // pulse highlighted organs
             const pulse = 0.55 + Math.sin(t * 4) * 0.35;
-            hitSet.forEach((id) => parts[id] && parts[id].meshes.forEach((m) => { m.material.emissiveIntensity = pulse + 0.3; }));
+            const k = panel.classList.contains('is-tour') ? 0.35 : 1;
+            hitSet.forEach((id) => parts[id] && parts[id].meshes.forEach((m) => { m.material.emissiveIntensity = (pulse + 0.3) * k; }));
         }
         if (fly) {
             const k = Math.min(1, (performance.now() - fly.start) / fly.ms);
@@ -463,7 +501,7 @@ function start() {
             const kx = right ? Math.min(x + 50, w - 150) : Math.max(x - 50, 150);
             lead.setAttribute('d', `M${x},${y} L${kx},${ly} L${lx},${ly}`);
             dot.setAttribute('cx', x); dot.setAttribute('cy', y);
-            tag.innerHTML = `<b>${focus.label}</b><span>problem area</span>`;
+            tag.innerHTML = `<b>${focus.label}</b><span>${focus.sub || 'problem area'}</span>`;
             tag.style.top = (ly - 46) + 'px';
             tag.style.left = right ? 'auto' : '16px';
             tag.style.right = right ? '16px' : 'auto';
