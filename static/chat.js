@@ -84,6 +84,10 @@
     }
     let rec = null;
     micBtn.addEventListener('click', () => {
+        if (!window.isSecureContext) {
+            add('assistant', 'The microphone works only when the website is opened at http://localhost:5000 (or an https site). Please open it there, or type here.');
+            return;
+        }
         if (rec) { rec.stop(); return; }
         rec = new SR();
         rec.lang = langSel.value;

@@ -24,6 +24,7 @@
         const markers = {};
 
         document.getElementById('btn-locate').addEventListener('click', () => {
+            if (!window.isSecureContext) return status('Browsers allow location only on <b>http://localhost:5000</b> or an https site. Open the website at <a href="http://localhost:5000">http://localhost:5000</a>, or type your city.');
             if (!navigator.geolocation) return status('Location is not supported here. Type your city instead.');
             status('<span class="spinner-border spinner-border-sm me-1"></span>Getting your location...');
             navigator.geolocation.getCurrentPosition(
