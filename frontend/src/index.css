@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@theme {
+  --color-ink: oklch(96% 0.01 220);
+  --color-mute: oklch(76% 0.02 220);
+  --color-accent: oklch(84% 0.13 178);
+  --color-warn: oklch(80% 0.14 60);
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root { --bg: #05080d; --glass: rgb(12 20 28 / .62); --line: rgb(140 220 230 / .14); }
+html, body { background: var(--bg); overflow-x: clip; margin: 0; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.glass { background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 20px 60px rgb(0 0 0 / .35); }
+.glass-bar { background: rgb(5 8 13 / .55); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+footer.glass-bar { border-top: 1px solid var(--line); border-bottom: 0; }
+.vignette { background: radial-gradient(ellipse at 60% 50%, transparent 45%, rgb(0 0 0 / .55)); }
+main section { pointer-events: none; }
+main section .glass, main section a, main section button, main section form { pointer-events: auto; }
+.navl { padding: .5rem .8rem; border-radius: 10px; color: var(--color-mute); transition: color .2s, background-color .2s; }
+.navl:hover { color: var(--color-ink); background: rgb(255 255 255 / .06); }
+.btn { background: var(--color-accent); color: #04211c; font-weight: 600; padding: .75rem 1.2rem; border-radius: 12px; transition: transform .15s, filter .2s; }
+.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; color: var(--color-ink); border: 1px solid var(--line); }
+.chip { font-size: .85rem; padding: .4rem .8rem; border-radius: 999px; border: 1px solid var(--line); background: rgb(12 20 28 / .5); color: var(--color-ink); transition: background-color .2s, border-color .2s; }
+.chip:hover, .chip.on { border-color: var(--color-accent); background: rgb(56 225 198 / .14); }
+.sysbtn { white-space: nowrap; flex: none; padding: .5rem .7rem; border-radius: 10px; font-size: .88rem; color: var(--color-mute); transition: background-color .2s, color .2s; }
+.sysbtn:hover { color: var(--color-ink); background: rgb(255 255 255 / .05); }
+.sysbtn.on { color: #04211c; background: var(--color-accent); font-weight: 600; }
+.xbtn { width: 2rem; height: 2rem; border-radius: 8px; font-size: 1.3rem; color: var(--color-mute); }
+.xbtn:hover { background: rgb(255 255 255 / .08); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; transition: none; }
+.label { position: relative; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--color-ink); }
+.label span { position: absolute; top: -10px; padding: 3px 8px; border-radius: 6px; background: rgb(5 8 13 / .8); border: 1px solid var(--color-accent); }
+.label::before { content: ""; position: absolute; top: 0; width: 40px; height: 1px; background: var(--color-accent); }
+.label::after { content: ""; position: absolute; top: -3px; left: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 10px var(--color-accent); }
+.label.right::before { left: 0; } .label.right span { left: 40px; }
+.label.left::before { right: 0; left: -40px; } .label.left span { right: 40px; }
+.mouse { width: 20px; height: 32px; border: 2px solid var(--color-mute); border-radius: 12px; position: relative; }
+.mouse::after { content: ""; position: absolute; left: 50%; top: 6px; width: 3px; height: 6px; margin-left: -1.5px; border-radius: 2px; background: var(--color-accent); animation: wheel 1.6s infinite; }
+@keyframes wheel { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .mouse::after { animation: none; } * { scroll-behavior: auto; } }

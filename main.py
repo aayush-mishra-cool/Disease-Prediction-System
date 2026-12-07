@@ -100,6 +100,15 @@ def logout():
 # ---------- Prediction ----------
 @app.route("/")
 def index():
+    """The 3D anatomy explorer (built from frontend/ into static/anatomy)."""
+    built = os.path.join(app.static_folder, "anatomy", "index.html")
+    if os.path.exists(built):
+        return send_from_directory(os.path.join(app.static_folder, "anatomy"), "index.html")
+    return render_template("home.html")
+
+
+@app.route("/home")
+def home_classic():
     return render_template("home.html")
 
 
