@@ -42,7 +42,25 @@
                         <input type="hidden" name="booking_id" value="{{ b.id }}">
                         <input type="url" name="meet_link" class="form-control form-control-sm" value="{{ b.meet_link or '' }}" placeholder="https://meet.google.com/...">
                         <button class="btn btn-sm btn-main">Save</button>
-                    </form></td>
+                    </form>
+                    {% if b.user_id %}
+                    <details class="mt-2"><summary class="small">{{ 'Edit prescription' if b.has_rx else 'Write prescription' }}</summary>
+                    <form method="post" class="mt-2 rx-admin">
+                        <input type="hidden" name="rx_booking_id" value="{{ b.id }}">
+                        <input class="form-control form-control-sm mb-1" name="diagnosis" value="{{ b.disease }}" aria-label="Diagnosis">
+                        {% for i in range(3) %}
+                        <div class="d-flex gap-1 mb-1">
+                            <input class="form-control form-control-sm" name="med_name" placeholder="Medicine" aria-label="Medicine">
+                            <input class="form-control form-control-sm" name="med_dose" placeholder="Dose" style="max-width:80px" aria-label="Dose">
+                            <input class="form-control form-control-sm" name="med_time" placeholder="1-0-1" style="max-width:70px" aria-label="When">
+                            <input class="form-control form-control-sm" name="med_days" placeholder="Days" style="max-width:56px" aria-label="Days">
+                        </div>
+                        {% endfor %}
+                        <textarea class="form-control form-control-sm mb-1" name="notes" rows="2" placeholder="Advice"></textarea>
+                        <button class="btn btn-sm btn-main">Send to patient</button>
+                    </form></details>
+                    {% else %}<div class="small text-muted mt-1">Booked without login: no prescription page.</div>{% endif %}
+                    </td>
                 </tr>
                 {% else %}<tr><td colspan="7" class="text-muted">No bookings yet.</td></tr>{% endfor %}
                 </tbody>

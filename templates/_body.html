@@ -6,7 +6,7 @@
         <span id="scan-status">{{ 'Problem area found' if regions else 'Waiting for symptoms' }}</span>
     </div>
     <div class="scan-readout" aria-hidden="true">areas 17<br>symptoms <b id="ro-symptoms">{{ (symptoms or [])|length }}</b><br>flagged <b id="ro-flagged">0</b></div>
-    <div class="scan-readout right" aria-hidden="true">front view<br>random forest<br>{{ 'result' if regions else 'live' }}</div>
+    <div class="scan-readout right" aria-hidden="true">3D view<br>random forest<br>{{ 'result' if regions else 'live' }}</div>
     <div class="scan-tip" id="body-tip"></div>
     <div class="scan-stage">
     <svg id="body-svg" viewBox="0 0 300 640" role="img" aria-label="Human body. {{ ('Problem area: ' ~ region_labels|join(', ')) if region_labels else 'Your symptoms light up here.' }}">
@@ -124,3 +124,5 @@
         {% endif %}
     </div>
 </div>
+<script type="importmap">{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="{{ url_for('static', filename='anatomy3d.js') }}"></script>

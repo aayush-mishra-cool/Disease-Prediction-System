@@ -25,6 +25,20 @@
         [/sugar|excessive hunger|polyuria|increased appetite/, 'pancreas'],
         [/diarrh|constipation|stool|bowel|anal|anus|abdominal/, 'intestines'],
         [/urin|micturition|bladder/, 'bladder'],
+        [/flank|kidney/, 'kidneys'],
+        [/halos|to light|eyelid|night vision/, 'eyes'],
+        [/wheez|chest tightness|snoring/, 'lungs'],
+        [/seizure|fits|confusion|sleep|worry|sadness|loss of interest|facial droop/, 'brain'],
+        [/numbness|tingling|wrist|toe joint|redness of joint/, 'joints'],
+        [/hair|scalp|bumps|burrow|graying|hot dry/, 'skin'],
+        [/thirst|body temperature/, 'blood'],
+        [/radiating to leg/, 'spine'],
+        [/facial pain|taste/, 'nose'],
+        [/fatty meals|upper right abdominal/, 'liver'],
+        [/right lower abdominal/, 'intestines'],
+        [/menstrua|period|pelvic|facial hair/, 'uterus'],
+        [/ear pain|ear discharge|hearing/, 'ears'],
+        [/tooth|gum|jaw|swallow|breath$|bad breath/, 'nose'],
         [/neck|back pain|stiff/, 'spine'],
         [/joint|knee|hip|movement stiffness|swelling joints|painful walking|muscle/, 'joints'],
         [/calf|swollen legs|blood vessels|veins|swollen extrem/, 'legs'],
@@ -53,8 +67,13 @@
         if (status && !panel.dataset.hit) status.textContent = set.size ? 'Tracking ' + set.size + ' area' + (set.size > 1 ? 's' : '') : 'Waiting for symptoms';
     }
 
-    // Live highlight while picking symptoms (check page).
-    window.bodyHighlightSymptoms = (symptoms) => setOn(partsFor(symptoms), symptoms.length);
+    // Live highlight while picking symptoms (check page). The 3D viewer (anatomy3d.js) hooks in here too.
+    window.bodyPartsFor = partsFor;
+    window.bodyHighlightSymptoms = (symptoms) => {
+        window.__bodySymptoms = symptoms;
+        setOn(partsFor(symptoms), symptoms.length);
+        if (window.anatomy3d) window.anatomy3d.highlight(partsFor(symptoms));
+    };
 
     // Result page: problem area gets a red pulse, the body zooms in and a label points at it.
     const hit = (panel.dataset.hit || '').split(',').filter(Boolean);

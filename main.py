@@ -50,7 +50,8 @@ def login_required(view):
 
 @app.context_processor
 def inject_globals():
-    return {"user": current_user(), "chat_mode": chatbot.mode()}
+    return {"user": current_user(), "chat_mode": chatbot.mode(),
+            "n_diseases": len(P.model.classes_), "n_symptoms": len(P.SYMPTOM_CHOICES)}
 
 
 @app.route("/register", methods=["GET", "POST"])
@@ -242,8 +243,11 @@ def booking_status(booking_id):
     if not b:
         abort(404)
     slot = datetime.fromisoformat(b["slot"]).strftime("%A %d %B, %I:%M %p")
+    with db.connect() as conn:
+        rx = conn.execute("SELECT * FROM prescriptions WHERE booking_id=? AND source='doctor'", (booking_id,)).fetchone()
+    meds = json.loads(rx["medicines"] or "[]") if rx else []
     return render_template("booking.html", b=b, doc=doctor_by_id(b["doctor_id"]), slot=slot,
-                           consult_length=D.CONSULT_LENGTH)
+                           consult_length=D.CONSULT_LENGTH, rx=rx, meds=meds)
 
 
 # ---------- Reviews of nearby doctors ----------
@@ -391,6 +395,16 @@ def fmt_date(iso):
 
 
 app.jinja_env.filters["date"] = fmt_date
+
+
+def fmt_day(iso):
+    try:
+        return datetime.fromisoformat(str(iso)[:10]).strftime("%d %b %Y")
+    except (TypeError, ValueError):
+        return iso
+
+
+app.jinja_env.filters["day"] = fmt_day
 app.jinja_env.filters["fromjson"] = json.loads
 
 
@@ -407,31 +421,61 @@ def history():
     return render_template("history.html", preds=preds, checks=checks, rx=rx, bookings=bookings)
 
 
-@app.route("/prescriptions", methods=["POST"])
+def parse_medicines(form):
+    """Medicine rows from the form: med_name[], med_dose[], med_time[], med_days[]."""
+    meds = []
+    for name, dose, when, days in zip(form.getlist("med_name"), form.getlist("med_dose"),
+                                      form.getlist("med_time"), form.getlist("med_days")):
+        if name.strip():
+            meds.append({"name": name.strip()[:80], "dose": dose.strip()[:40], "time": when.strip()[:40], "days": days.strip()[:20]})
+    return meds[:20]
+
+
+def load_prescriptions(user_id):
+    with db.connect() as conn:
+        rows = conn.execute("SELECT * FROM prescriptions WHERE user_id=? ORDER BY COALESCE(visit_date, created_at) DESC, id DESC",
+                            (user_id,)).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        try:
+            d["meds"] = json.loads(r["medicines"] or "[]")
+        except ValueError:
+            d["meds"] = []
+        out.append(d)
+    return out
+
+
+@app.route("/prescriptions", methods=["GET", "POST"])
 @login_required
-def upload_prescription():
+def prescriptions():
+    if request.method == "GET":
+        return render_template("prescriptions.html", rx=load_prescriptions(session["user_id"]),
+                               diseases=[n for _, n in all_diseases()], today=now().date().isoformat())
     f = request.files.get("file")
     stored, original = None, None
     if f and f.filename:
         ext = f.filename.rsplit(".", 1)[-1].lower() if "." in f.filename else ""
         if ext not in ALLOWED_EXT:
             flash("Only images (PNG, JPG, WEBP) or PDF files are allowed.")
-            return redirect(url_for("history") + "#prescriptions")
+            return redirect(url_for("prescriptions"))
         folder = os.path.join(UPLOAD_DIR, str(session["user_id"]))
         os.makedirs(folder, exist_ok=True)
         stored, original = f"{uuid.uuid4().hex}.{ext}", f.filename[:120]
         f.save(os.path.join(folder, stored))
     form = request.form
-    if not stored and not form.get("notes", "").strip():
-        flash("Add a file or write the prescription notes.")
-        return redirect(url_for("history") + "#prescriptions")
+    meds = parse_medicines(form)
+    if not stored and not meds and not form.get("notes", "").strip():
+        flash("Add at least one medicine, a note or a photo of the prescription.")
+        return redirect(url_for("prescriptions"))
     with db.connect() as conn:
-        conn.execute("""INSERT INTO prescriptions (user_id, doctor_name, visit_date, notes, stored_name, original_name, created_at)
-                        VALUES (?,?,?,?,?,?,?)""",
-                     (session["user_id"], form.get("doctor_name", "").strip()[:120], form.get("visit_date", ""),
-                      form.get("notes", "").strip()[:2000], stored, original, now().isoformat()))
+        conn.execute("""INSERT INTO prescriptions (user_id, doctor_name, hospital, visit_date, diagnosis, medicines, notes,
+                        stored_name, original_name, source, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                     (session["user_id"], form.get("doctor_name", "").strip()[:120], form.get("hospital", "").strip()[:120],
+                      form.get("visit_date", ""), form.get("diagnosis", "").strip()[:120], json.dumps(meds),
+                      form.get("notes", "").strip()[:2000], stored, original, "self", now().isoformat()))
     flash("Prescription saved.")
-    return redirect(url_for("history") + "#prescriptions")
+    return redirect(url_for("prescriptions"))
 
 
 @app.route("/prescriptions/<int:rx_id>/file")
@@ -456,7 +500,8 @@ def delete_prescription(rx_id):
             os.remove(os.path.join(UPLOAD_DIR, str(session["user_id"]), rx["stored_name"]))
         except OSError:
             pass
-    return redirect(url_for("history") + "#prescriptions")
+    flash("Prescription deleted.")
+    return redirect(url_for("prescriptions"))
 
 
 @app.route("/my-data")
@@ -529,6 +574,21 @@ def admin():
             flash("Wrong admin password.")
     if not session.get("admin"):
         return render_template("admin.html", login=True)
+    if request.method == "POST" and "rx_booking_id" in request.form:
+        with db.connect() as conn:
+            b = conn.execute("SELECT * FROM bookings WHERE id=?", (request.form["rx_booking_id"],)).fetchone()
+            meds = parse_medicines(request.form)
+            if b and b["user_id"] and (meds or request.form.get("notes", "").strip()):
+                doc = doctor_by_id(b["doctor_id"]) or {}
+                conn.execute("DELETE FROM prescriptions WHERE booking_id=? AND source='doctor'", (b["id"],))
+                conn.execute("""INSERT INTO prescriptions (user_id, doctor_name, hospital, visit_date, diagnosis, medicines, notes,
+                                source, booking_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                             (b["user_id"], doc.get("name", ""), "Online consult (Google Meet)", b["slot"][:10],
+                              request.form.get("diagnosis", "").strip()[:120] or b["disease"], json.dumps(meds),
+                              request.form.get("notes", "").strip()[:2000], "doctor", b["id"], now().isoformat()))
+                flash(f"Prescription saved for booking #{b['id']}. The patient sees it on their Prescriptions page.")
+            else:
+                flash("Add at least one medicine or a note. Bookings made without login cannot get a prescription.")
     if request.method == "POST" and "booking_id" in request.form:
         link = request.form.get("meet_link", "").strip()
         if link and not link.startswith("https://"):
@@ -543,7 +603,9 @@ def admin():
                                 ORDER BY p.id DESC LIMIT 50""").fetchall()
         top_diseases = conn.execute("""SELECT disease, COUNT(*) n FROM predictions GROUP BY disease
                                        ORDER BY n DESC LIMIT 8""").fetchall()
-    bookings = [{**dict(r), "doctor": (doctor_by_id(r["doctor_id"]) or {}).get("name", "?"),
+    with db.connect() as conn:
+        rx_done = {r[0] for r in conn.execute("SELECT booking_id FROM prescriptions WHERE source='doctor'")}
+    bookings = [{**dict(r), "doctor": (doctor_by_id(r["doctor_id"]) or {}).get("name", "?"), "has_rx": r["id"] in rx_done,
                  "slot_label": datetime.fromisoformat(r["slot"]).strftime("%a %d %b, %I:%M %p")} for r in rows]
     return render_template("admin.html", bookings=bookings, counts=counts, data_map=db.DATA_MAP, users=users,
                            preds=preds, top_diseases=top_diseases, db_path=db.DB_PATH, upload_dir=UPLOAD_DIR)

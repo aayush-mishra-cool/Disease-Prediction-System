@@ -1,6 +1,8 @@
 """Machine learning part: loads the datasets, trains the Random Forest model
 and gives disease predictions + recommendations."""
 import ast
+import json
+import random
 
 import numpy as np
 import pandas as pd
@@ -25,6 +27,41 @@ for _df in (description, precautions, medications, diets, workout):
 
 # Pretty display name for each disease, taken from description.csv.
 DISPLAY = {k: " ".join(n.split()) for k, n in zip(description["key"], description["Disease"])}
+
+# ---- Extra diseases (dataset/extra_diseases.json) ----
+# The original CSVs have 41 diseases. We add more common ones (viral fever, flu,
+# COVID-19, kidney stones, PCOS, ...) with their symptoms and advice. Training rows
+# for them are made from their symptom list: each row keeps the 2 main symptoms and
+# a random part of the others, like the rows in Training.csv.
+with open("dataset/extra_diseases.json", encoding="utf-8") as _f:
+    EXTRA = json.load(_f)
+EXTRA_INFO = {norm(d["name"]): d for d in EXTRA}
+DISPLAY.update({norm(d["name"]): d["name"] for d in EXTRA})
+
+
+def _col(label):
+    return label.replace(" ", "_")
+
+
+_existing = {" ".join(c.replace("_", " ").split()): c for c in training.columns if c != "prognosis"}
+for _d in EXTRA:
+    for _s in _d["symptoms"]:
+        _existing.setdefault(_s, _col(_s))
+_new_cols = [c for c in _existing.values() if c not in training.columns]
+training = pd.concat([training, pd.DataFrame(0, index=training.index, columns=_new_cols)], axis=1)
+
+_rng = random.Random(7)
+_rows = []
+for _d in EXTRA:
+    main, rest = _d["symptoms"][:2], _d["symptoms"][2:]
+    for _ in range(80):
+        picked = main + [s for s in rest if _rng.random() < 0.6]
+        row = {c: 0 for c in training.columns if c != "prognosis"}
+        for s in picked:
+            row[_existing[s]] = 1
+        row["prognosis"] = _d["name"]
+        _rows.append(row)
+training = pd.concat([training, pd.DataFrame(_rows)], ignore_index=True)
 
 SYMPTOM_COLUMNS = [c for c in training.columns if c != "prognosis"]
 SYMPTOM_LABELS = [" ".join(c.replace("_", " ").split()) for c in SYMPTOM_COLUMNS]  # 'skin_rash' -> 'skin rash'
@@ -57,6 +94,10 @@ def _as_list(value):
 
 
 def information(key):
+    if key in EXTRA_INFO:
+        d = EXTRA_INFO[key]
+        return {"description": d["description"], "precautions": d["precautions"], "medications": d["medications"],
+                "diet": d["diet"], "workout": d["workout"]}
     def rows(df):
         return df[df["key"] == key]
 

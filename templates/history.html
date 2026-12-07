@@ -30,39 +30,14 @@
         </div>
 
         <div class="tab-pane fade" id="t-rx">
-            <div class="row g-4" id="prescriptions">
-                <div class="col-lg-5">
-                    <form class="card-x" method="post" action="/prescriptions" enctype="multipart/form-data">
-                        <h5 class="fw-bold mb-3"><i class="bi bi-cloud-arrow-up me-2"></i>Add prescription / report</h5>
-                        <div class="mb-2"><label class="form-label small fw-semibold">Photo or PDF</label><input class="form-control" type="file" name="file" accept="image/*,.pdf" capture="environment"></div>
-                        <div class="row g-2 mb-2">
-                            <div class="col-7"><label class="form-label small fw-semibold">Doctor name</label><input class="form-control" name="doctor_name" placeholder="Dr. ..."></div>
-                            <div class="col-5"><label class="form-label small fw-semibold">Visit date</label><input class="form-control" type="date" name="visit_date"></div>
-                        </div>
-                        <div class="mb-2"><label class="form-label small fw-semibold">Medicines / notes</label><textarea class="form-control" name="notes" rows="3" placeholder="Paracetamol 650, twice a day for 3 days"></textarea></div>
-                        <button class="btn btn-main w-100">Save</button>
-                        <div class="small text-muted mt-2">Images and PDFs up to 8 MB. Only you can see them.</div>
-                    </form>
+            <div class="panel" id="prescriptions">
+                {% for r in rx[:5] %}
+                <div class="d-flex justify-content-between gap-3 py-2 {{ 'border-top' if not loop.first }}">
+                    <span><b>{{ r.diagnosis or 'Prescription' }}</b> <span class="text-muted small">{{ r.doctor_name or '' }}</span></span>
+                    <span class="small text-muted">{{ (r.visit_date or r.created_at)|day }}</span>
                 </div>
-                <div class="col-lg-7">
-                    <div class="card-x">
-                        {% for r in rx %}
-                        <div class="d-flex gap-3 py-2 {{ 'border-top' if not loop.first }}">
-                            {% if r.stored_name and not r.stored_name.endswith('.pdf') %}
-                            <a href="/prescriptions/{{ r.id }}/file" target="_blank"><img class="thumb" src="/prescriptions/{{ r.id }}/file" alt="prescription"></a>
-                            {% elif r.stored_name %}
-                            <a href="/prescriptions/{{ r.id }}/file" target="_blank" class="thumb d-grid place-items-center text-center text-decoration-none" style="display:grid;place-items:center"><i class="bi bi-file-earmark-pdf fs-3 text-danger"></i></a>
-                            {% else %}<span class="thumb" style="display:grid;place-items:center"><i class="bi bi-journal-text fs-3 text-muted"></i></span>{% endif %}
-                            <div class="flex-fill">
-                                <div class="fw-bold">{{ r.doctor_name or 'Prescription' }}</div>
-                                <div class="small text-muted">{{ r.visit_date or r.created_at|date }}</div>
-                                {% if r.notes %}<div class="small mt-1" style="white-space:pre-wrap">{{ r.notes }}</div>{% endif %}
-                            </div>
-                            <form method="post" action="/prescriptions/{{ r.id }}/delete" onsubmit="return confirm('Delete this prescription?')"><button class="btn btn-sm btn-outline-danger border-0"><i class="bi bi-trash"></i></button></form>
-                        </div>
-                        {% else %}<p class="text-muted mb-0">No prescriptions yet. Upload a photo of your doctor's prescription to keep it safe.</p>{% endfor %}
-                    </div>
-                </div>
+                {% else %}<p class="text-muted">No prescriptions yet.</p>{% endfor %}
+                <a class="btn btn-main mt-3" href="/prescriptions">Open prescriptions{% if rx %} ({{ rx|length }}){% endif %}</a>
             </div>
         </div>
 
@@ -101,5 +76,5 @@
 </section>
 {% endblock %}
 {% block scripts %}
-<script>if (location.hash === '#prescriptions') bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-rx')).show();</script>
+
 {% endblock %}

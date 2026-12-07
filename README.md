@@ -4,7 +4,7 @@ A machine learning-powered web application that predicts diseases based on user-
 
 ## 🎯 Features
 
-- **Disease prediction**: Random Forest model, 41 diseases, 131 symptoms, top 3 results with confidence %
+- **Disease prediction**: Random Forest model, 85 diseases (41 from the original data + 44 added in dataset/extra_diseases.json), 192 symptoms, top 3 results with confidence %
 - **Animated human body**: body is drawn and scanned on page load, picked symptoms glow yellow, and after prediction it zooms to the problem area (liver, lungs, skin...) and pulses red
 - **Searchable symptom picker** with spelling correction
 - **Doctors near you on a map**: nearby doctors, clinics and hospitals (OpenStreetMap, free) on a Leaflet map with distance, travel time, "fastest to reach", right specialist, timing (when listed), typical fees, directions, call button and star reviews from our users
@@ -30,7 +30,7 @@ A machine learning-powered web application that predicts diseases based on user-
 ## 📊 Dataset Information
 
 The system uses comprehensive medical datasets containing:
-- **41 Diseases**: Including common conditions like diabetes, hypertension, allergies, etc.
+- **85 Diseases**: Including common conditions like diabetes, hypertension, allergies, etc.
 - **132 Symptoms**: Comprehensive symptom database for accurate predictions
 - **Medical Recommendations**: Curated medications, diets, and workout plans for each disease
 
@@ -97,14 +97,15 @@ All tables are defined in `db.py` (users, predictions, health_checks, prescripti
 
 | Page | URL | What it does |
 |---|---|---|
-| Home | `/` | Hologram body scan and links to every tool |
+| Home | `/` | 3D anatomy (three.js): drag to rotate, scroll to zoom |
 | Symptom check | `/check` | Pick symptoms; each one lights up on the body |
-| Result | `/predict` | Top 3 diseases, problem area zoomed on the body, precautions, diet, medicines |
-| Doctors | `/doctors?d=<disease>` | Full-screen map (dark, streets, satellite), nearby clinics and hospitals, filters, reviews |
+| Result | `/predict` | Top 3 diseases, camera flies to the problem organ in 3D, precautions, diet, medicines |
+| Doctors | `/doctors?d=<disease>` | Full-screen map (Esri streets HD, OpenStreetMap, satellite; no API key), nearby clinics and hospitals, filters, reviews |
 | Online consult | `/consult?d=<disease>` | Book a 20-30 min Google Meet slot for minor problems |
 | Health check | `/health-check` | BMI, BP, sugar, pulse, temperature, SpO2 |
 | AI chat | `/chat` | Health Buddy in 11 languages, voice + text |
-| History | `/history` | Past results, prescriptions, bookings (login) |
+| Prescriptions | `/prescriptions` | Add past prescriptions: doctor, hospital, date, disease, medicines with dose/timing/days, photo. Online doctors can write one from /admin |
+| History | `/history` | Past results, health checks, bookings (login) |
 
 ## 📸 Screenshots
 

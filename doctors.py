@@ -120,3 +120,23 @@ PART_LABEL = {
     "intestines": "Intestines", "bladder": "Bladder & Urinary tract", "spine": "Spine / Neck", "joints": "Joints",
     "legs": "Leg veins", "skin": "Skin", "blood": "Blood (whole body)",
 }
+
+
+# ---- Extra diseases from dataset/extra_diseases.json ----
+import json as _json
+
+with open("dataset/extra_diseases.json", encoding="utf-8") as _f:
+    for _d in _json.load(_f):
+        _k = " ".join(_d["name"].split()).lower()
+        SPECIALIST[_k] = tuple(_d["specialist"])
+        REGION[_k] = _d["region"]
+        if _d.get("mild"):
+            MILD.add(_k)
+        if _d.get("emergency"):
+            EMERGENCY.add(_k)
+
+FEE_RANGE.update({
+    "ophthalmology": (300, 800), "gynaecology": (500, 1200), "psychiatry": (800, 2000),
+    "dentistry": (200, 600), "nephrology": (600, 1500),
+})
+PART_LABEL.update({"kidneys": "Kidneys", "uterus": "Uterus / Pelvis"})

@@ -74,7 +74,7 @@ DATA_MAP = [
     ("users", "Account: name, email, phone, age, gender, password (stored only as a secure hash, never plain text)"),
     ("predictions", "Each disease prediction a logged-in user runs: symptoms, top 3 results, date"),
     ("health_checks", "Health check readings: height, weight, BMI, blood pressure, sugar, pulse, temperature, SpO2 and the result"),
-    ("prescriptions", "Uploaded prescriptions and reports: doctor, visit date, notes; the image/PDF file itself is in the uploads/ folder"),
+    ("prescriptions", "Past prescriptions: doctor, hospital, visit date, diagnosis, medicines (name, dose, timing, days), notes; added by the user or written by the online doctor. The photo/PDF itself is in the uploads/ folder"),
     ("bookings", "Online consult bookings: doctor, time slot, patient name, phone, disease, Google Meet link"),
     ("reviews", "Star ratings and comments users give to nearby doctors and clinics"),
 ]
@@ -90,3 +90,9 @@ def connect():
 def init():
     with connect() as conn:
         conn.executescript(SCHEMA)
+        # Columns added later (older databases get them here).
+        have = {r["name"] for r in conn.execute("PRAGMA table_info(prescriptions)")}
+        for col, kind in [("hospital", "TEXT"), ("diagnosis", "TEXT"), ("medicines", "TEXT"),
+                          ("source", "TEXT DEFAULT 'self'"), ("booking_id", "INTEGER")]:
+            if col not in have:
+                conn.execute(f"ALTER TABLE prescriptions ADD COLUMN {col} {kind}")

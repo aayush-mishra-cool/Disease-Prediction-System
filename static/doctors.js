@@ -15,16 +15,27 @@
         const list = document.getElementById('doctor-list');
         const status = (msg) => { statusEl.innerHTML = msg; };
 
-        // HD map: dark streets by default, light streets and satellite as options (all free, no API key).
+        // HD map layers that need no API key: Esri streets (default), OpenStreetMap and Esri satellite.
         const map = L.map('map', {zoomControl: false, scrollWheelZoom: true}).setView([22.5, 79], 5);
         L.control.zoom({position: 'topright'}).addTo(map);
-        const carto = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+        const esri = 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
+        const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'});
         const bases = {
-            'Dark': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {maxZoom: 20, subdomains: 'abcd', attribution: carto}),
-            'Streets': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {maxZoom: 20, subdomains: 'abcd', attribution: carto}),
-            'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: 'Imagery &copy; Esri'}),
+            'Streets HD': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: esri}),
+            'OpenStreetMap': osm,
+            'Satellite': L.layerGroup([
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar'}),
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19}),
+            ]),
         };
-        bases.Dark.addTo(map);
+        const first = bases['Streets HD'];
+        first.addTo(map);
+        // If the default tiles fail to load (blocked network), switch to OpenStreetMap.
+        let tileErrors = 0, tileOk = false;
+        first.on('tileload', () => { tileOk = true; });
+        first.on('tileerror', () => {
+            if (!tileOk && ++tileErrors === 4 && map.hasLayer(first)) { map.removeLayer(first); osm.addTo(map); }
+        });
         L.control.layers(bases, null, {position: 'topright'}).addTo(map);
         L.control.scale({imperial: false}).addTo(map);
         const layer = L.layerGroup().addTo(map);
@@ -91,9 +102,17 @@
                 nwr["amenity"~"^(${amenity})$"]${around};
                 nwr["healthcare"~"^(${healthcare})$"]${around};
             );out center tags 150;`;
-            const r = await fetch('https://overpass-api.de/api/interpreter', {method: 'POST', body: 'data=' + encodeURIComponent(query)});
-            if (!r.ok) throw new Error('overpass ' + r.status);
-            const j = await r.json();
+            let j = null;
+            for (const server of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']) {
+                try {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 20000);
+                    const r = await fetch(server, {method: 'POST', body: 'data=' + encodeURIComponent(query), signal: ctrl.signal});
+                    clearTimeout(timer);
+                    if (r.ok) { j = await r.json(); break; }
+                } catch (e) { /* try the next server */ }
+            }
+            if (!j) throw new Error('overpass busy');
             const seen = new Set();
             return j.elements.map((el) => {
                 const t = el.tags || {};

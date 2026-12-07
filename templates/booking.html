@@ -2,7 +2,7 @@
 {% block content %}
 <section class="container py-5" style="max-width: 620px">
     <div class="card-x reveal text-center">
-        <span class="ico mx-auto mb-2" style="background:#ccfbf1;color:#0f766e;width:56px;height:56px;border-radius:50%;font-size:1.6rem"><i class="bi bi-camera-video"></i></span>
+        <span class="ico mx-auto mb-2"><i class="bi bi-camera-video"></i></span>
         <h3 class="section-title">Online consult #{{ b.id }}</h3>
         <p class="text-muted mb-3">{{ consult_length }} Google Meet consult</p>
         <div class="text-start info-box mb-3">
@@ -16,6 +16,15 @@
         <a class="btn btn-main btn-lg" href="{{ b.meet_link }}" target="_blank" rel="noopener"><i class="bi bi-camera-video me-2"></i>Join Google Meet</a>
         {% else %}
         <div class="alert alert-info mb-0">The doctor will add the Google Meet link here before your slot. Save this page and refresh it near the time.</div>
+        {% endif %}
+        {% if rx %}
+        <div class="text-start mt-4">
+            <h4 class="section-title">Doctor's prescription</h4>
+            {% if meds %}<table class="table rx-meds"><thead><tr><th>Medicine</th><th>Dose</th><th>When</th><th>Days</th></tr></thead>
+            <tbody>{% for m in meds %}<tr><td>{{ m.name }}</td><td>{{ m.dose or '-' }}</td><td>{{ m.time or '-' }}</td><td>{{ m.days or '-' }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+            {% if rx.notes %}<p>{{ rx.notes }}</p>{% endif %}
+            <a href="/prescriptions" class="btn btn-soft btn-sm">All prescriptions</a>
+        </div>
         {% endif %}
     </div>
 </section>
