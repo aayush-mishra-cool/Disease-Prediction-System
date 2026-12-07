@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Doctors near you · MediPredict{% endblock %}
-{% block head %}<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">{% endblock %}
+{% block head %}<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin><link rel="preconnect" href="https://overpass-api.de" crossorigin><link rel="preconnect" href="https://overpass.kumi.systems" crossorigin><link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">{% endblock %}
 {% block content %}
 {% set spec = ctx.specialist if ctx else 'General Physician' %}
 {% set fee = ctx.fee if ctx else (200, 500) %}

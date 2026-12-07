@@ -82,7 +82,7 @@
             origin = [lat, lon];
             L.marker(origin, {icon: meIcon, zIndexOffset: 1000}).addTo(layer).bindPopup('You are here');
             map.flyTo(origin, 14, {duration: 1.2});
-            for (const radius of [3000, 8000, 20000]) {
+            for (const radius of [5000, 20000]) {
                 status(`<span class="spinner-border spinner-border-sm me-1"></span>Searching within ${radius / 1000} km...`);
                 let found;
                 try {
@@ -98,21 +98,20 @@
             const around = `(around:${radius},${lat},${lon})`;
             const amenity = emergency ? 'hospital' : 'doctors|clinic|hospital';
             const healthcare = emergency ? 'hospital' : 'doctor|clinic|hospital';
-            const query = `[out:json][timeout:25];(
+            const query = `[out:json][timeout:12];(
                 nwr["amenity"~"^(${amenity})$"]${around};
                 nwr["healthcare"~"^(${healthcare})$"]${around};
-            );out center tags 150;`;
-            let j = null;
-            for (const server of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']) {
-                try {
-                    const ctrl = new AbortController();
-                    const timer = setTimeout(() => ctrl.abort(), 20000);
-                    const r = await fetch(server, {method: 'POST', body: 'data=' + encodeURIComponent(query), signal: ctrl.signal});
-                    clearTimeout(timer);
-                    if (r.ok) { j = await r.json(); break; }
-                } catch (e) { /* try the next server */ }
-            }
-            if (!j) throw new Error('overpass busy');
+            );out center tags 60;`;
+            // Ask all servers at once and use the first answer (much faster than one by one).
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 15000);
+            const ask = (server) => fetch(server, {method: 'POST', body: 'data=' + encodeURIComponent(query), signal: ctrl.signal})
+                .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+            let j;
+            try {
+                j = await Promise.any(['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter',
+                    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'].map(ask));
+            } catch (e) { throw new Error('overpass busy'); } finally { clearTimeout(timer); ctrl.abort(); }
             const seen = new Set();
             return j.elements.map((el) => {
                 const t = el.tags || {};
