@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Scene from './Scene.jsx';
+import Film from './Film.jsx';
 import { SYSTEMS, PARTS, CHAPTERS, SYMPTOMS, findSymptom } from './data.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,6 +17,7 @@ export default function App() {
   const [picked, setPicked] = useState(null);
   const [query, setQuery] = useState('');
   const [miss, setMiss] = useState(false);
+  const [inFilm, setInFilm] = useState(true);
   const userMoved = useRef(false);
   const stepRefs = useRef([]);
 
@@ -62,14 +64,15 @@ export default function App() {
       </header>
 
       {/* system switch */}
-      <aside aria-label="Body systems" className="fixed bottom-11 left-1/2 -translate-x-1/2 z-20 glass rounded-2xl p-1.5 flex gap-1 max-w-[calc(100vw-1.5rem)] overflow-x-auto">
+      <aside aria-label="Body systems" style={{ opacity: inFilm ? 0 : 1, pointerEvents: inFilm ? 'none' : 'auto', transition: 'opacity .3s' }} className="fixed bottom-11 left-1/2 -translate-x-1/2 z-20 glass rounded-2xl p-1.5 flex gap-1 max-w-[calc(100vw-1.5rem)] overflow-x-auto">
         {SYSTEMS.map((s) => (
           <button key={s.id} onClick={() => { setView(s.id); setPicked(null); setSymptom(null); }}
             className={`sysbtn ${activeView === s.id ? 'on' : ''}`} aria-pressed={activeView === s.id}>{s.label}</button>
         ))}
       </aside>
 
-      <main className="relative z-10">
+      <Film onActive={setInFilm} />
+      <main className="relative z-10" id="explore">
         {/* hero */}
         <section ref={(el) => (stepRefs.current[0] = el)} className="min-h-screen flex flex-col justify-center px-5 md:px-12 pt-20 max-w-[1400px] mx-auto">
           <motion.div initial={reduce ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }} className="max-w-xl">

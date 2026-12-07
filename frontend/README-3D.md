@@ -27,3 +27,13 @@ Unmatched meshes count as skin. Use a model whose license allows it (for example
 CC-BY models from Sketchfab or BodyParts3D, with credit).
 
 Educational only: the site never says a symptom identifies a disease.
+
+## Scroll film (top of the home page)
+
+`src/Film.jsx` draws `public/film/f001.webp`…`f120.webp` (frames of an AI-generated
+rotating-body video, made with Google Gemini) on a canvas and moves a virtual camera
+through STOPS while scrolling. To replace the video:
+
+    ffmpeg -i new.mp4 -vf "fps=12,crop=720:720:280:0" -c:v libwebp -quality 72 public/film/f%03d.webp
+
+Then fix the label coordinates in STOPS (pixels of the 720x720 frame) and rebuild.
