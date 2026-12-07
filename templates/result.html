@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ predicted_disease }} · MediPredict{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="result-grid">
+        <div class="reveal">
+            <span class="label">Most likely, from {{ symptoms|length }} symptom{{ 's' if symptoms|length > 1 }}</span>
+            <h1 class="display mb-3">{{ predicted_disease }}</h1>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                {% for l in region_labels %}<span class="tag is-alert">{{ l }}</span>{% endfor %}
+                {% if ctx %}<span class="tag is-accent">See a {{ ctx.specialist }}</span>{% endif %}
+                {% if ctx and ctx.is_mild %}<span class="tag is-good">Usually minor</span>{% endif %}
+            </div>
+            {% if ctx and ctx.is_emergency %}
+            <div class="alert alert-danger mb-4"><b>This can be an emergency.</b> Call <a href="tel:108">108</a> now or go to the nearest hospital.</div>
+            {% endif %}
+
+            <div class="odds">
+                {% for d in top %}
+                <div class="row-item">
+                    <span class="name">{{ d.name }}{% if loop.first %} <span class="small text-muted">most likely</span>{% endif %}</span>
+                    <span class="pct">{{ d.confidence }}%</span>
+                    <div class="meter {{ 'is-top' if loop.first }}"><span data-v="{{ d.confidence / 100 }}"></span></div>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="small text-muted mt-3">For: {{ symptoms|join(', ') }}. {% if not user %}<a href="/register">Sign up</a> to save this result.{% endif %}</p>
+        </div>
+        <div class="sticky-body">
+            {% include "_body.html" %}
+        </div>
+    </div>
+
+    <section class="band mt-5">
+        <h2 class="display-2 mb-3">What to do next</h2>
+        <div class="next">
+            {% if ctx %}
+            <a href="/doctors?d={{ ctx.key|urlencode }}" class="{{ 'is-urgent' if ctx.is_emergency }}">
+                <i class="bi bi-geo-alt"></i><span class="t">{{ 'Nearest hospitals' if ctx.is_emergency else 'Doctors near you' }}</span>
+                <span class="d">{{ ctx.specialist }} on the map, fee about ₹{{ ctx.fee[0] }} to ₹{{ ctx.fee[1] }}.</span>
+            </a>
+            {% endif %}
+            {% if ctx and ctx.is_mild %}
+            <a href="/consult?d={{ ctx.key|urlencode }}">
+                <i class="bi bi-camera-video"></i><span class="t">Online consult</span>
+                <span class="d">Google Meet with a doctor, 20-30 min, from home.</span>
+            </a>
+            {% endif %}
+            <a href="/chat?about={{ predicted_disease|urlencode }}">
+                <i class="bi bi-chat-square-text"></i><span class="t">Ask AI</span>
+                <span class="d">Questions about {{ predicted_disease }} in your language, by voice or text.</span>
+            </a>
+            {% if not (ctx and ctx.is_mild) %}
+            <a href="/check"><i class="bi bi-arrow-counterclockwise"></i><span class="t">Check again</span><span class="d">Add more symptoms for a better result.</span></a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="band">
+        <h2 class="display-2 mb-3">About {{ predicted_disease }}</h2>
+        <p class="lede" style="max-width:68ch">{{ info.description }}</p>
+        <div class="facts">
+            {% for title, items in [('Precautions', info.precautions), ('Medicines to ask about', info.medications), ('Diet', info.diet), ('Lifestyle', info.workout[:6])] %}
+            {% if items %}
+            <div>
+                <h3>{{ title }}</h3>
+                <ul>{% for i in items %}<li>{{ i }}</li>{% endfor %}</ul>
+                {% if loop.index == 2 %}<p class="small text-muted mt-2 mb-0">Take medicines only after a doctor's advice.</p>{% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='body.js') }}"></script>
+<script>
+document.querySelectorAll('.meter > span').forEach((m) => setTimeout(() => m.style.setProperty('--v', m.dataset.v), 400));
+</script>
+{% endblock %}

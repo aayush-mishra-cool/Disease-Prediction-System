@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Online consult · MediPredict{% endblock %}
+{% block content %}
+<div class="container">
+    <header class="page-head reveal">
+        <h1 class="display-2">Talk to a doctor from home.</h1>
+        <p class="lede">A {{ consult_length }} Google Meet call for minor problems. The doctor sends the link before your slot.</p>
+    </header>
+
+    {% if ctx and ctx.is_emergency %}
+    <div class="alert alert-danger"><b>{{ ctx.name }} needs a hospital, not a video call.</b> Call <a href="tel:108">108</a> or <a href="/doctors?d={{ ctx.key|urlencode }}">find the nearest hospital</a>.</div>
+    {% else %}
+    {% if ctx and not ctx.is_mild %}
+    <div class="alert alert-warning">{{ ctx.name }} usually needs an in-person visit. You can still talk online first, but <a href="/doctors?d={{ ctx.key|urlencode }}">see a {{ ctx.specialist }} near you</a> too.</div>
+    {% elif ctx %}
+    <p class="status mb-4">For <b>{{ ctx.name }}</b>. Doctors who match come first.</p>
+    {% endif %}
+
+    <div class="doc-grid">
+        {% for doc in online_doctors %}
+        <div class="consult-card {{ 'is-earliest' if doc.earliest }}">
+            <div class="who">
+                <div>
+                    <h3>{{ doc.name }}</h3>
+                    <div class="text-muted">{{ doc.speciality }}</div>
+                </div>
+                <div><div class="fee">₹{{ doc.fee }}</div><div class="small text-muted text-end">{{ consult_length }}</div></div>
+            </div>
+            {% if doc.earliest %}<span class="tag is-good align-self-start">Earliest free slot</span>{% endif %}
+            {% if doc.slots %}
+            <form class="book-form" data-doctor="{{ doc.id }}" data-disease="{{ ctx.name if ctx else 'General consult' }}">
+                <div class="row g-2">
+                    <div class="col-12"><label class="label" for="slot-{{ doc.id }}">Slot</label>
+                        <select class="form-select" id="slot-{{ doc.id }}" name="slot" required>
+                            {% for s in doc.slots %}<option value="{{ s.value }}">{{ s.label }}</option>{% endfor %}
+                        </select></div>
+                    <div class="col-sm-6"><label class="label" for="name-{{ doc.id }}">Your name</label>
+                        <input class="form-control" id="name-{{ doc.id }}" name="name" value="{{ user.name if user else '' }}" required></div>
+                    <div class="col-sm-6"><label class="label" for="phone-{{ doc.id }}">Phone</label>
+                        <input class="form-control" id="phone-{{ doc.id }}" name="phone" value="{{ user.phone if user and user.phone else '' }}" required pattern="[0-9+ ]{10,15}"></div>
+                </div>
+                <button class="btn btn-main w-100 mt-3" type="submit">Book this slot</button>
+                <div class="book-msg small mt-2" role="status"></div>
+            </form>
+            {% else %}
+            <p class="text-muted mb-0">No free slots in the next 2 days.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="band mt-5">
+        <div class="row g-5">
+            <div class="col-lg-5"><h2 class="display-2">Good for online</h2><p class="text-muted">Anything with chest pain, breathing trouble, fainting or heavy bleeding needs a hospital.</p></div>
+            <div class="col-lg-7"><ul class="minor-list">{% for m in minor %}<li>{{ m }}</li>{% endfor %}<li>Fever, cough, headache</li></ul></div>
+        </div>
+    </section>
+    <p class="small text-muted">These are demo doctors for the college project.</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='doctors.js') }}"></script>{% endblock %}

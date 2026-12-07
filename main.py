@@ -99,33 +99,65 @@ def logout():
 # ---------- Prediction ----------
 @app.route("/")
 def index():
-    return render_template("index.html", all_symptoms=P.SYMPTOM_CHOICES)
+    return render_template("home.html")
+
+
+@app.route("/check")
+def check():
+    return render_template("check.html", all_symptoms=P.SYMPTOM_CHOICES)
+
+
+def disease_context(key):
+    """Specialist, fee and flags for a disease key (used by result, doctors and consult pages)."""
+    if key not in D.SPECIALIST:
+        return None
+    specialist, osm = D.SPECIALIST[key]
+    return {"key": key, "name": P.DISPLAY.get(key, key), "specialist": specialist, "osm_speciality": osm,
+            "fee": D.FEE_RANGE.get(osm, D.FEE_RANGE["general"]), "is_mild": key in D.MILD,
+            "is_emergency": key in D.EMERGENCY}
+
+
+def all_diseases():
+    return sorted(((k, P.DISPLAY.get(k, k)) for k in D.SPECIALIST), key=lambda x: x[1])
+
+
+@app.route("/doctors")
+def doctors_page():
+    ctx = disease_context(request.args.get("d", ""))
+    return render_template("doctors.html", ctx=ctx, diseases=all_diseases())
+
+
+@app.route("/consult")
+def consult_page():
+    ctx = disease_context(request.args.get("d", ""))
+    specialist = ctx["specialist"] if ctx else "General Physician"
+    return render_template("consult.html", ctx=ctx, online_doctors=online_panel(specialist),
+                           consult_length=D.CONSULT_LENGTH, minor=sorted(P.DISPLAY.get(k, k) for k in D.MILD))
 
 
 @app.route("/predict", methods=["GET", "POST"])
 def predict():
     if request.method == "GET":
-        return redirect(url_for("index"))
+        return redirect(url_for("check"))
 
     raw = request.form.getlist("symptoms")
     if len(raw) == 1 and "," in raw[0]:  # typed as "a, b, c"
         raw = raw[0].split(",")
     raw = [s.strip().strip("[]' ").replace("_", " ") for s in raw if s.strip()]
     if not raw:
-        return render_template("index.html", all_symptoms=P.SYMPTOM_CHOICES, message="Please select at least one symptom.")
+        return render_template("check.html", all_symptoms=P.SYMPTOM_CHOICES, message="Please select at least one symptom.")
 
     corrected = []
     for s in raw:
         c = P.correct_spelling(s)
         if not c:
-            return render_template("index.html", all_symptoms=P.SYMPTOM_CHOICES,
+            return render_template("check.html", all_symptoms=P.SYMPTOM_CHOICES,
                                    message=f"Symptom '{s}' not found in the database.")
         if c not in corrected:
             corrected.append(c)
 
     top = P.predict_top(corrected)
     key = top[0]["key"]
-    specialist, osm_speciality = D.SPECIALIST.get(key, ("General Physician", "general"))
     regions = D.REGION.get(key, [])
 
     if session.get("user_id"):
@@ -136,14 +168,8 @@ def predict():
                           top[0]["name"], now().isoformat()))
 
     return render_template(
-        "index.html", all_symptoms=P.SYMPTOM_CHOICES, symptoms=corrected, top=top,
-        predicted_disease=top[0]["name"], info=P.information(key),
-        specialist=specialist, osm_speciality=osm_speciality,
-        fee=D.FEE_RANGE.get(osm_speciality, D.FEE_RANGE["general"]),
-        regions=regions, region_labels=[D.PART_LABEL[r] for r in regions],
-        is_mild=key in D.MILD, is_emergency=key in D.EMERGENCY,
-        online_doctors=online_panel(specialist) if key in D.MILD else [],
-        consult_length=D.CONSULT_LENGTH)
+        "result.html", symptoms=corrected, top=top, predicted_disease=top[0]["name"], info=P.information(key),
+        ctx=disease_context(key), regions=regions, region_labels=[D.PART_LABEL[r] for r in regions])
 
 
 # ---------- Online consult ----------
@@ -188,7 +214,10 @@ def online_panel(specialist):
 @app.route("/api/book", methods=["POST"])
 def book():
     data = request.get_json(silent=True) or request.form
-    doc = doctor_by_id(int(data.get("doctor_id", 0) or 0))
+    try:
+        doc = doctor_by_id(int(data.get("doctor_id", 0) or 0))
+    except (TypeError, ValueError):
+        doc = None
     name = (data.get("name") or "").strip()
     phone = (data.get("phone") or "").strip()
     slot = data.get("slot") or ""

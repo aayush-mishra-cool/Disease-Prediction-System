@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Doctors near you · MediPredict{% endblock %}
+{% block head %}<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">{% endblock %}
+{% block content %}
+{% set spec = ctx.specialist if ctx else 'General Physician' %}
+{% set fee = ctx.fee if ctx else (200, 500) %}
+<div class="container-fluid px-lg-4">
+    <div class="map-top">
+        <div>
+            <h1>{{ 'Hospitals' if ctx and ctx.is_emergency else spec ~ 's' }} near you</h1>
+            <div class="status">{% if ctx %}For <b>{{ ctx.name }}</b>. {% endif %}Typical fee ₹{{ fee[0] }} to ₹{{ fee[1] }}.</div>
+        </div>
+        <div class="finder">
+            <form method="get" action="/doctors" class="d-flex gap-2">
+                <label class="visually-hidden" for="d">Disease</label>
+                <select class="form-select" id="d" name="d" onchange="this.form.submit()">
+                    <option value="">Any problem (general physician)</option>
+                    {% for k, n in diseases %}<option value="{{ k }}" {{ 'selected' if ctx and ctx.key == k }}>{{ n }}</option>{% endfor %}
+                </select>
+            </form>
+            <button class="btn btn-main" id="btn-locate" type="button"><i class="bi bi-crosshair me-1"></i>Use my location</button>
+            <form class="d-flex gap-2" id="city-form">
+                <label class="visually-hidden" for="city">Area or city</label>
+                <input class="form-control" id="city" placeholder="Area or city, e.g. Kothrud Pune">
+                <button class="btn btn-soft" type="submit" aria-label="Search place"><i class="bi bi-search"></i></button>
+            </form>
+        </div>
+    </div>
+    {% if ctx and ctx.is_emergency %}<div class="alert alert-danger py-2">Emergency signs? Call <a href="tel:108">108</a> first. Only hospitals are shown.</div>{% endif %}
+
+    <div class="map-shell" id="doctors"
+         data-speciality="{{ ctx.osm_speciality if ctx else 'general' }}" data-specialist="{{ spec }}"
+         data-emergency="{{ 'true' if ctx and ctx.is_emergency else 'false' }}"
+         data-fee-min="{{ fee[0] }}" data-fee-max="{{ fee[1] }}"
+         data-logged-in="{{ 'true' if user else 'false' }}">
+        <div class="map-wrap">
+            <div id="map" role="region" aria-label="Map of doctors"></div>
+            <div class="map-legend" aria-hidden="true">
+                <span><i style="background:var(--good)"></i>Fastest</span>
+                <span><i style="background:var(--accent)"></i>Clinic</span>
+                <span><i style="background:var(--alert)"></i>Hospital</span>
+            </div>
+        </div>
+        <aside class="map-side">
+            <div class="side-head">
+                <div id="doctor-status" class="status">Use your location or type your city to see doctors here.</div>
+                <div class="filters" role="group" aria-label="Filter">
+                    <button class="filter" type="button" data-f="all" aria-pressed="true">All</button>
+                    <button class="filter" type="button" data-f="hospital" aria-pressed="false">Hospitals</button>
+                    <button class="filter" type="button" data-f="clinic" aria-pressed="false">Clinics</button>
+                    <button class="filter" type="button" data-f="open" aria-pressed="false">Open now</button>
+                </div>
+            </div>
+            <div id="doctor-list" class="doc-list">
+                <div class="doc-empty">Map data comes from OpenStreetMap. Fees are typical ranges and ratings come from people who use this site.</div>
+            </div>
+        </aside>
+    </div>
+    {% if ctx and ctx.is_mild %}
+    <p class="status mt-3">Minor problem? Skip the trip: <a href="/consult?d={{ ctx.key|urlencode }}">book an online consult</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='doctors.js') }}"></script>
+{% endblock %}

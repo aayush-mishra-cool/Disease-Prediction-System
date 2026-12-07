@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}MediPredict: find what's wrong, then the right doctor{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="grid">
+            <div class="reveal">
+                <h1 class="display">Tell us how you feel.</h1>
+                <p class="lede">Pick your symptoms and see the problem area on the body, with the right doctor near you.</p>
+                <div class="actions">
+                    <a href="/check" class="btn btn-main btn-lg">Start symptom check</a>
+                    <a href="/chat" class="btn btn-soft btn-lg"><i class="bi bi-mic me-2"></i>Speak to AI</a>
+                </div>
+            </div>
+            <div>
+                {% set tall = true %}
+                {% include "_body.html" %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="band">
+    <div class="container">
+        <h2 class="display-2 mb-5">Three steps, about a minute.</h2>
+        <ol class="step-list p-0 m-0">
+            <li><h3>Pick symptoms</h3><p>Search from 131 symptoms, or type in Hinglish in the chat. Each one lights up on the body.</p></li>
+            <li><h3>See the result</h3><p>The three most likely diseases, the problem area, precautions, diet and medicines to ask about.</p></li>
+            <li><h3>Reach a doctor</h3><p>The right specialist on a map near you, or a 20-30 min Google Meet consult for minor problems.</p></li>
+        </ol>
+    </div>
+</section>
+
+<section class="band">
+    <div class="container">
+        <h2 class="display-2 mb-4">Everything else</h2>
+        <div class="tool-rows">
+            <a href="/doctors"><i class="bi bi-geo-alt"></i><span><span class="t d-block">Doctors near you</span><span class="d">Clinics and hospitals on a map, with timing, fees and reviews.</span></span><i class="bi bi-arrow-right go"></i></a>
+            <a href="/consult"><i class="bi bi-camera-video"></i><span><span class="t d-block">Online consult</span><span class="d">Book a Google Meet slot for fever, cough, cold and other minor problems.</span></span><i class="bi bi-arrow-right go"></i></a>
+            <a href="/health-check"><i class="bi bi-clipboard2-pulse"></i><span><span class="t d-block">Health check</span><span class="d">BMI, blood pressure, sugar, pulse and oxygen in one form.</span></span><i class="bi bi-arrow-right go"></i></a>
+            <a href="/history"><i class="bi bi-journal-medical"></i><span><span class="t d-block">History and prescriptions</span><span class="d">Past results, uploaded prescriptions and bookings.</span></span><i class="bi bi-arrow-right go"></i></a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='body.js') }}"></script>{% endblock %}

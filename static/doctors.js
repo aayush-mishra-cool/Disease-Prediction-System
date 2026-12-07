@@ -15,13 +15,30 @@
         const list = document.getElementById('doctor-list');
         const status = (msg) => { statusEl.innerHTML = msg; };
 
-        // Map (India view until we know the location)
-        const map = L.map('map', {scrollWheelZoom: false}).setView([22.5, 79], 4);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19, attribution: '&copy; OpenStreetMap contributors',
-        }).addTo(map);
+        // HD map: dark streets by default, light streets and satellite as options (all free, no API key).
+        const map = L.map('map', {zoomControl: false, scrollWheelZoom: true}).setView([22.5, 79], 5);
+        L.control.zoom({position: 'topright'}).addTo(map);
+        const carto = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+        const bases = {
+            'Dark': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {maxZoom: 20, subdomains: 'abcd', attribution: carto}),
+            'Streets': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {maxZoom: 20, subdomains: 'abcd', attribution: carto}),
+            'Satellite': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: 'Imagery &copy; Esri'}),
+        };
+        bases.Dark.addTo(map);
+        L.control.layers(bases, null, {position: 'topright'}).addTo(map);
+        L.control.scale({imperial: false}).addTo(map);
         const layer = L.layerGroup().addTo(map);
         const markers = {};
+        let places = [], fastestId = null, reviews = {}, origin = null, radiusUsed = 0, filter = 'all';
+
+        const pinIcon = (cls, label) => L.divIcon({className: '', html: `<div class="pin ${cls}"><span class="head"><b>${label}</b></span></div>`, iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28]});
+        const meIcon = L.divIcon({className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9]});
+
+        document.querySelectorAll('.filter').forEach((b) => b.addEventListener('click', () => {
+            filter = b.dataset.f;
+            document.querySelectorAll('.filter').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            if (places.length) draw();
+        }));
 
         document.getElementById('btn-locate').addEventListener('click', () => {
             if (!window.isSecureContext) return status('Browsers allow location only on <b>http://localhost:5000</b> or an https site. Open the website at <a href="http://localhost:5000">http://localhost:5000</a>, or type your city.');
@@ -51,17 +68,18 @@
         async function search(lat, lon) {
             list.innerHTML = '';
             layer.clearLayers();
-            L.circleMarker([lat, lon], {radius: 8, color: '#4f46e5', fillColor: '#6366f1', fillOpacity: .9}).addTo(layer).bindPopup('You are here');
-            map.setView([lat, lon], 14);
+            origin = [lat, lon];
+            L.marker(origin, {icon: meIcon, zIndexOffset: 1000}).addTo(layer).bindPopup('You are here');
+            map.flyTo(origin, 14, {duration: 1.2});
             for (const radius of [3000, 8000, 20000]) {
-                status(`<span class="spinner-border spinner-border-sm me-1"></span>Searching doctors within ${radius / 1000} km...`);
-                let places;
+                status(`<span class="spinner-border spinner-border-sm me-1"></span>Searching within ${radius / 1000} km...`);
+                let found;
                 try {
-                    places = await overpass(lat, lon, radius);
+                    found = await overpass(lat, lon, radius);
                 } catch (err) {
                     return status('Doctor search service is busy, try again in a minute. ' + mapsFallback(lat, lon));
                 }
-                if (places.length >= 5 || radius === 20000) return render(places, lat, lon, radius);
+                if (found.length >= 5 || radius === 20000) return render(found, lat, lon, radius);
             }
         }
 
@@ -99,79 +117,90 @@
             });
         }
 
-        async function render(places, lat, lon, radius) {
-            if (!places.length) return status('No doctors found nearby on the map. ' + mapsFallback(lat, lon));
-            places.forEach((p) => {
+        async function render(found, lat, lon, radius) {
+            if (!found.length) return status('No doctors found nearby on the map. ' + mapsFallback(lat, lon));
+            found.forEach((p) => {
                 p.km = distanceKm(lat, lon, p.lat, p.lon);
-                p.match = !!speciality && p.speciality.includes(speciality);
+                p.match = !!speciality && speciality !== 'general' && p.speciality.includes(speciality);
                 p.openNow = isOpenNow(p.hours);
             });
             // Right specialist first, then open now, then nearest.
-            places.sort((a, b) => (b.match - a.match) || ((b.openNow === true) - (a.openNow === true)) || (a.km - b.km));
-            const top = places.slice(0, 10);
-            const fastest = top.filter((p) => p.openNow !== false).sort((a, b) => a.km - b.km)[0] || top[0];
+            found.sort((a, b) => (b.match - a.match) || ((b.openNow === true) - (a.openNow === true)) || (a.km - b.km));
+            places = found.slice(0, 15);
+            const fastest = places.filter((p) => p.openNow !== false).sort((a, b) => a.km - b.km)[0] || places[0];
+            fastestId = fastest.id;
+            radiusUsed = radius;
+            try { reviews = await (await fetch('/api/reviews?ids=' + encodeURIComponent(places.map((p) => p.id).join(',')))).json(); } catch (e) { reviews = {}; }
+            draw(true);
+        }
 
-            let reviews = {};
-            try { reviews = await (await fetch('/api/reviews?ids=' + encodeURIComponent(top.map((p) => p.id).join(',')))).json(); } catch (e) { /* no reviews */ }
-
-            const bounds = [[lat, lon]];
-            top.forEach((p) => {
-                const color = p === fastest ? '#10b981' : p.kind === 'hospital' ? '#e11d48' : '#4f46e5';
-                const m = L.circleMarker([p.lat, p.lon], {radius: 9, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1})
-                    .addTo(layer).bindPopup(`<b>${esc(p.name)}</b><br>${p.km.toFixed(1)} km away`);
+        function draw(fit) {
+            layer.eachLayer((l) => { if (l.options.icon !== meIcon) layer.removeLayer(l); });
+            const shown = places.filter((p) => filter === 'all' || (filter === 'hospital' ? p.kind === 'hospital'
+                : filter === 'clinic' ? p.kind !== 'hospital' : p.openNow === true));
+            const bounds = [origin];
+            shown.forEach((p, i) => {
+                const cls = p.id === fastestId ? 'is-fastest' : p.kind === 'hospital' ? 'is-hospital' : '';
+                const m = L.marker([p.lat, p.lon], {icon: pinIcon(cls, i + 1), riseOnHover: true}).addTo(layer)
+                    .bindPopup(`<b>${esc(p.name)}</b><br>${p.km.toFixed(1)} km away`);
                 m.on('click', () => focusCard(p.id));
                 markers[p.id] = m;
                 bounds.push([p.lat, p.lon]);
             });
-            map.fitBounds(bounds, {padding: [30, 30]});
-            status(`Showing ${top.length} of ${places.length} places within ${radius / 1000} km. Map data: OpenStreetMap. Timings may be missing and fees are typical ranges, so call before you go. Ratings are from our users.`);
-            list.innerHTML = top.map((p) => card(p, p === fastest, reviews[p.id])).join('');
+            if (fit && bounds.length > 1) map.flyToBounds(bounds, {padding: [50, 50], duration: 1});
+            status(shown.length
+                ? `<b>${shown.length}</b> of ${places.length} places within ${radiusUsed / 1000} km. Call before you go: timings can be missing and fees are typical ranges.`
+                : 'Nothing matches this filter. Try "All".');
+            list.innerHTML = shown.map((p, i) => card(p, i + 1, p.id === fastestId, reviews[p.id])).join('');
             list.querySelectorAll('.doc-card').forEach((el) => {
                 el.addEventListener('click', (e) => {
                     if (e.target.closest('a,button,textarea,input')) return;
                     const m = markers[el.dataset.id];
-                    if (m) { map.setView(m.getLatLng(), 16); m.openPopup(); }
-                    list.querySelectorAll('.doc-card').forEach((c) => c.classList.toggle('active', c === el));
+                    if (m) { map.flyTo(m.getLatLng(), 17, {duration: .8}); m.openPopup(); }
+                    activate(el.dataset.id);
                 });
             });
             list.querySelectorAll('.rate-btn').forEach((b) => b.addEventListener('click', () => openRating(b.closest('.doc-card'))));
             list.querySelectorAll('.read-reviews').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); showReviews(b.closest('.doc-card')); }));
         }
 
-        function focusCard(id) {
-            const el = [...list.querySelectorAll('.doc-card')].find((c) => c.dataset.id === id);
-            if (!el) return;
-            list.querySelectorAll('.doc-card').forEach((c) => c.classList.toggle('active', c === el));
-            el.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        function activate(id) {
+            list.querySelectorAll('.doc-card').forEach((c) => c.classList.toggle('active', c.dataset.id === id));
+            Object.entries(markers).forEach(([k, m]) => m.getElement()?.querySelector('.pin')?.classList.toggle('is-active', k === id));
         }
 
-        function card(p, fastest, rv) {
+        function focusCard(id) {
+            activate(id);
+            const el = [...list.querySelectorAll('.doc-card')].find((c) => c.dataset.id === id);
+            if (el) el.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        }
+
+        function card(p, n, fastest, rv) {
             const mins = Math.max(3, Math.round(p.km / 20 * 60)); // ~20 km/h city traffic
-            const open = p.openNow === true ? '<span class="chip teal">Open now</span>'
-                : p.openNow === false ? '<span class="chip gray">Closed now</span>' : '';
-            const kind = {doctors: 'Doctor / Clinic', doctor: 'Doctor', clinic: 'Clinic', hospital: 'Hospital'}[p.kind] || 'Clinic';
-            const feeText = p.kind === 'hospital' ? `OPD approx. ₹${fee[0]}–₹${fee[1] + 300}` : `Approx. ₹${fee[0]}–₹${fee[1]}`;
+            const open = p.openNow === true ? '<span class="tag is-good">Open now</span>'
+                : p.openNow === false ? '<span class="tag">Closed now</span>' : '';
+            const kind = {doctors: 'Doctor / clinic', doctor: 'Doctor', clinic: 'Clinic', hospital: 'Hospital'}[p.kind] || 'Clinic';
+            const feeText = p.kind === 'hospital' ? `OPD about ₹${fee[0]} to ₹${fee[1] + 300}` : `About ₹${fee[0]} to ₹${fee[1]}`;
             const r = rv ? Math.round(rv.avg) : 0;
-            const stars = rv ? `<span class="stars">${'★'.repeat(r)}${'☆'.repeat(5 - r)}</span> <b>${rv.avg}</b> <a href="#" class="read-reviews">(${rv.count} review${rv.count > 1 ? 's' : ''})</a>`
-                : '<span class="text-muted">No reviews yet</span>';
-            return `<div class="doc-card ${fastest ? 'fastest' : ''}" data-id="${esc(p.id)}" data-name="${esc(p.name)}">
-                <div class="d-flex justify-content-between gap-2">
-                    <div><div class="fw-bold">${esc(p.name)}</div>
-                    <div class="small text-muted">${kind}${p.speciality ? ' · ' + esc(p.speciality.replaceAll(';', ', ')) : ''}${p.doctor ? ' · ' + esc(p.doctor) : ''}</div></div>
-                    <div class="text-end text-nowrap"><div class="fw-bold">${p.km.toFixed(1)} km</div><div class="small text-muted">~${mins} min</div></div>
+            const stars = rv ? `<span class="stars">${'★'.repeat(r)}${'☆'.repeat(5 - r)}</span> ${rv.avg} <a href="#" class="read-reviews">${rv.count} review${rv.count > 1 ? 's' : ''}</a>`
+                : 'No reviews yet';
+            return `<div class="doc-card ${fastest ? 'fastest' : ''}" data-id="${esc(p.id)}" data-name="${esc(p.name)}" tabindex="0">
+                <div class="d-flex justify-content-between gap-3">
+                    <div><div class="n">${n}. ${esc(p.name)}</div>
+                    <div class="k">${kind}${p.speciality ? ', ' + esc(p.speciality.replaceAll(';', ', ')) : ''}${p.doctor ? ', ' + esc(p.doctor) : ''}</div></div>
+                    <div class="text-end text-nowrap"><div class="km">${p.km.toFixed(1)} km</div><div class="k">about ${mins} min</div></div>
                 </div>
-                <div class="d-flex flex-wrap gap-1 my-2">
-                    ${fastest ? '<span class="chip teal"><i class="bi bi-lightning-charge-fill"></i>Fastest to reach</span>' : ''}
-                    ${p.match ? `<span class="chip">${esc(specialist)}</span>` : ''}${open}
+                ${fastest || p.match || open ? `<div class="d-flex flex-wrap gap-1 mt-2">${fastest ? '<span class="tag is-good">Fastest to reach</span>' : ''}${p.match ? `<span class="tag is-accent">${esc(specialist)}</span>` : ''}${open}</div>` : ''}
+                <div class="meta">
+                    <span><i class="bi bi-star"></i>${stars}</span>
+                    <span><i class="bi bi-clock"></i>${p.hours ? esc(p.hours) : 'Timing not listed, please call'}</span>
+                    <span><i class="bi bi-currency-rupee"></i>${feeText} (typical)</span>
+                    ${p.address ? `<span><i class="bi bi-geo-alt"></i>${esc(p.address)}</span>` : ''}
                 </div>
-                <div class="small">${stars}</div>
-                ${p.address ? `<div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>${esc(p.address)}</div>` : ''}
-                <div class="small"><i class="bi bi-clock me-1"></i>${p.hours ? esc(p.hours) : 'Timing not listed, please call'}</div>
-                <div class="small"><i class="bi bi-currency-rupee me-1"></i>${feeText} (typical)</div>
-                <div class="d-flex flex-wrap gap-2 mt-2">
-                    <a class="btn btn-sm btn-main" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}"><i class="bi bi-sign-turn-right me-1"></i>Directions</a>
-                    ${p.phone ? `<a class="btn btn-sm btn-soft" href="tel:${esc(p.phone.split(';')[0])}"><i class="bi bi-telephone me-1"></i>Call</a>` : ''}
-                    <button class="btn btn-sm btn-soft rate-btn" type="button"><i class="bi bi-star me-1"></i>Rate</button>
+                <div class="acts">
+                    <a class="btn btn-main" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}">Directions</a>
+                    ${p.phone ? `<a class="btn btn-soft" href="tel:${esc(p.phone.split(';')[0])}">Call</a>` : ''}
+                    <button class="btn btn-soft rate-btn" type="button">Rate</button>
                 </div>
                 <div class="extra mt-2"></div>
             </div>`;
@@ -205,7 +234,7 @@
         async function showReviews(cardEl) {
             const extra = cardEl.querySelector('.extra');
             const rows = await (await fetch('/api/reviews/' + cardEl.dataset.id)).json();
-            extra.innerHTML = rows.map((r) => `<div class="small border-top pt-1 mt-1"><span class="stars">${'★'.repeat(r.rating)}</span> <b>${esc(r.name)}</b> <span class="text-muted">${esc(r.date)}</span><br>${esc(r.comment || '')}</div>`).join('');
+            extra.innerHTML = rows.map((r) => `<div class="small pt-2 mt-2" style="border-top:1px solid var(--rule)"><span class="stars">${'★'.repeat(r.rating)}</span> <b>${esc(r.name)}</b> <span class="text-muted">${esc(r.date)}</span><br>${esc(r.comment || '')}</div>`).join('');
         }
 
         function mapsFallback(lat, lon) {

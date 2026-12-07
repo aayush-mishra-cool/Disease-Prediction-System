@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Symptom check · MediPredict{% endblock %}
+{% block head %}<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="check-grid">
+        <div class="reveal">
+            <h1 class="display-2">What are you feeling?</h1>
+            <p class="lede">Add every symptom you have. Three or more give a better result.</p>
+            <form action="/predict" method="post">
+                <label for="symptoms" class="label">Symptoms</label>
+                <select id="symptoms" name="symptoms" multiple placeholder="Search: headache, mild fever, acidity">
+                    {% for s in all_symptoms %}
+                    <option value="{{ s }}" {% if symptoms and s in symptoms %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+                <div class="quick" aria-label="Common symptoms">
+                    {% for q in ['high fever', 'headache', 'cough', 'vomiting', 'fatigue', 'skin rash', 'joint pain', 'acidity', 'chills', 'stomach pain'] %}
+                    {% if q in all_symptoms %}<button type="button" data-add="{{ q }}">+ {{ q }}</button>{% endif %}
+                    {% endfor %}
+                </div>
+                {% if message %}<div class="alert alert-danger mt-3 mb-0 py-2">{{ message }}</div>{% endif %}
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-main btn-lg">Find the problem</button>
+                    <a href="/chat" class="btn btn-soft btn-lg"><i class="bi bi-mic me-2"></i>Tell AI by voice</a>
+                </div>
+                <p class="small text-muted mt-3 mb-0">{% if not user %}<a href="/register">Sign up</a> to keep your results in history. {% endif %}This is a student project, not a diagnosis.</p>
+            </form>
+        </div>
+        <div class="sticky-body">
+            {% include "_body.html" %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script src="{{ url_for('static', filename='body.js') }}"></script>
+<script>
+const ts = new TomSelect('#symptoms', {plugins: ['remove_button'], maxOptions: 200, create: false});
+const sync = () => window.bodyHighlightSymptoms && window.bodyHighlightSymptoms(ts.getValue());
+ts.on('change', sync);
+document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => { ts.addItem(b.dataset.add); b.disabled = true; }));
+sync();
+</script>
+{% endblock %}

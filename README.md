@@ -93,21 +93,23 @@ python main.py
 ### Where data is saved
 All tables are defined in `db.py` (users, predictions, health_checks, prescriptions, bookings, reviews). Open `/admin` → **Data map** to see them inside the website, or open `healthcare.db` with "DB Browser for SQLite". Uploaded files go to `uploads/<user id>/`. AI chat messages and your location are not stored on the server.
 
-## 📱 Usage
+## 📱 Pages
 
-1. **Enter Symptoms**: Type your symptoms separated by commas (e.g., "fever, headache, nausea")
-2. **Submit**: Click the predict button to get your results
-3. **View Results**: Get comprehensive information including:
-   - Predicted disease
-   - Disease description
-   - Recommended medications
-   - Dietary suggestions
-   - Exercise plans
-   - Preventive precautions
+| Page | URL | What it does |
+|---|---|---|
+| Home | `/` | Hologram body scan and links to every tool |
+| Symptom check | `/check` | Pick symptoms; each one lights up on the body |
+| Result | `/predict` | Top 3 diseases, problem area zoomed on the body, precautions, diet, medicines |
+| Doctors | `/doctors?d=<disease>` | Full-screen map (dark, streets, satellite), nearby clinics and hospitals, filters, reviews |
+| Online consult | `/consult?d=<disease>` | Book a 20-30 min Google Meet slot for minor problems |
+| Health check | `/health-check` | BMI, BP, sugar, pulse, temperature, SpO2 |
+| AI chat | `/chat` | Health Buddy in 11 languages, voice + text |
+| History | `/history` | Past results, prescriptions, bookings (login) |
 
 ## 📸 Screenshots
 
- ![](screenshots/ss2.jpg)
+![Home](screenshots/home.png)
+![Result](screenshots/result.png)
 
 ## 🏗️ Project Structure
 
@@ -124,11 +126,9 @@ Disease-Prediction-System/
 │   └── Symptom-severity.csv
 ├── model/                      # Trained ML models
 │   └── RandomForest.pkl
-├── templates/                  # HTML templates
-│   └── index.html
-├── static/                     # Static assets
-│   ├── bgCover.jpg
-│   └── img.png
+├── templates/                  # HTML pages (home, check, result, doctors, consult, ...)
+│   └── _body.html              # hologram body used on home, check and result
+├── static/                     # style.css, body.js (body animation), doctors.js (map), chat.js
 ├── screenshots/                # Application screenshots
 │   ├── ss1.jpg
 │   ├── ss2.jpg

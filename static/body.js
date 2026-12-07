@@ -1,11 +1,15 @@
-// Human body animation: highlights the parts for the picked symptoms (yellow)
-// and zooms to the predicted problem area (red).
+// Hologram body: lights up the parts for the picked symptoms (amber),
+// then zooms to the predicted problem area (red) and points at it with a label.
 (function () {
     const svg = document.getElementById('body-svg');
     if (!svg) return;
+    const NS = 'http://www.w3.org/2000/svg';
     const panel = document.getElementById('body-panel');
     const zoom = document.getElementById('body-zoom');
+    const pins = document.getElementById('body-pins');
     const tip = document.getElementById('body-tip');
+    const roSymptoms = document.getElementById('ro-symptoms');
+    const roFlagged = document.getElementById('ro-flagged');
 
     // symptom words -> body part
     const KEYWORDS = [
@@ -32,68 +36,107 @@
 
     function partsFor(symptoms) {
         const out = new Set();
-        symptoms.forEach((s) => KEYWORDS.forEach(([re, p]) => { if (re.test(s)) out.add(p); }));
+        symptoms.forEach((s) => KEYWORDS.forEach(([re, p]) => { if (re.test(s.toLowerCase())) out.add(p); }));
         return out;
     }
 
-    function setOn(set) {
+    function setOn(set, count) {
         Object.entries(parts).forEach(([name, g]) => g.classList.toggle('on', set.has(name)));
-        svg.classList.toggle('skin-on', set.has('skin'));
+        if (roSymptoms && count != null) roSymptoms.textContent = count;
+        if (roFlagged) roFlagged.textContent = set.size;
         const callout = document.getElementById('body-callout');
         if (callout) {
             const labels = [...set].map((p) => parts[p]?.dataset.label || p);
-            callout.innerHTML = labels.length
-                ? '<i class="bi bi-crosshair me-1"></i>' + labels.join(', ')
-                : '<i class="bi bi-hand-index me-1"></i>Pick symptoms to see them on the body';
+            callout.textContent = labels.length ? 'Showing: ' + labels.join(', ') : 'Pick symptoms to see them here';
         }
+        const status = document.getElementById('scan-status');
+        if (status && !panel.dataset.hit) status.textContent = set.size ? 'Tracking ' + set.size + ' area' + (set.size > 1 ? 's' : '') : 'Waiting for symptoms';
     }
 
-    // Live highlight while picking symptoms.
-    window.bodyHighlightSymptoms = (symptoms) => setOn(partsFor(symptoms));
+    // Live highlight while picking symptoms (check page).
+    window.bodyHighlightSymptoms = (symptoms) => setOn(partsFor(symptoms), symptoms.length);
 
-    // Predicted problem area: red pulse + zoom.
+    // Result page: problem area gets a red pulse, the body zooms in and a label points at it.
     const hit = (panel.dataset.hit || '').split(',').filter(Boolean);
     if (hit.length) {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const symptomSet = partsFor(JSON.parse(panel.dataset.symptoms || '[]'));
         setTimeout(() => {
-            // drawing finished: drop the fade-in animation so the pulse animation can take over
-            svg.querySelectorAll('.fade-in').forEach((el) => el.classList.remove('fade-in'));
             setOn(symptomSet);
-            svg.classList.add('has-hit');
             hit.forEach((p) => {
                 if (p === 'skin') svg.classList.add('skin-hit');
                 if (p === 'blood') svg.classList.add('blood-hit');
                 const g = parts[p];
                 if (!g) return;
+                g.classList.remove('on');
                 g.classList.add('hit');
-                if (p !== 'skin') addRings(g);
+                if (p !== 'skin' && p !== 'blood') addRings(g);
             });
-            zoomTo(hit.filter((p) => p !== 'skin' && p !== 'blood'));
-        }, 3600); // after the drawing animation
+            if (roFlagged) roFlagged.textContent = hit.length;
+            const focus = hit.filter((p) => p !== 'skin' && p !== 'blood');
+            const t = zoomTo(focus.length ? focus : []);
+            setTimeout(() => pointAt(focus.length ? focus[0] : hit[0], t), reduce ? 0 : 1400);
+        }, reduce ? 0 : 3000); // after the drawing animation
     }
 
     function addRings(g) {
         const b = g.getBBox();
-        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        ring.setAttribute('class', 'ring');
-        ring.setAttribute('cx', b.x + b.width / 2);
-        ring.setAttribute('cy', b.y + b.height / 2);
-        ring.setAttribute('r', Math.max(6, Math.min(18, Math.max(b.width, b.height) / 2)));
-        g.appendChild(ring);
+        ['', ' r2'].forEach((cls) => {
+            const ring = document.createElementNS(NS, 'circle');
+            ring.setAttribute('class', 'ring' + cls);
+            ring.setAttribute('cx', b.x + b.width / 2);
+            ring.setAttribute('cy', b.y + b.height / 2);
+            ring.setAttribute('r', Math.max(7, Math.min(16, Math.max(b.width, b.height) / 2)));
+            g.appendChild(ring);
+        });
     }
 
-    function zoomTo(names) {
+    function boxOf(names) {
         const boxes = names.map((n) => parts[n]?.getBBox()).filter(Boolean);
-        if (!boxes.length) return;
+        if (!boxes.length) return null;
         const x1 = Math.min(...boxes.map((b) => b.x)), y1 = Math.min(...boxes.map((b) => b.y));
         const x2 = Math.max(...boxes.map((b) => b.x + b.width)), y2 = Math.max(...boxes.map((b) => b.y + b.height));
-        const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
-        const scale = Math.max(1.3, Math.min(2.2, 160 / Math.max(x2 - x1, y2 - y1, 40)));
-        // keep the zoomed part in the middle of the 200x440 view
+        return {x1, y1, x2, y2, cx: (x1 + x2) / 2, cy: (y1 + y2) / 2};
+    }
+
+    // Returns the transform so the pin can be placed in screen (viewBox) space.
+    function zoomTo(names) {
+        const b = boxOf(names);
+        if (!b) return {s: 1, tx: 0, ty: 0};
+        const s = Math.max(1.2, Math.min(1.7, 220 / Math.max(b.x2 - b.x1, b.y2 - b.y1, 60)));
+        const tx = 150 - b.cx * s, ty = 300 - b.cy * s;
         zoom.style.transformOrigin = '0 0';
-        zoom.style.transform = `translate(${100 - cx * scale}px, ${200 - cy * scale}px) scale(${scale})`;
+        zoom.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
         const status = document.getElementById('scan-status');
-        if (status) status.textContent = 'Problem found';
+        if (status) status.textContent = 'Problem area found';
+        return {s, tx, ty};
+    }
+
+    function pointAt(name, t) {
+        const g = parts[name];
+        if (!g || !pins) return;
+        const bb = g.getBBox();
+        const px = (bb.x + bb.width / 2) * t.s + t.tx, py = (bb.y + bb.height / 2) * t.s + t.ty;
+        const right = px <= 150;
+        const ex = right ? 292 : 8, ky = Math.max(40, py - 70);
+        const kx = right ? Math.min(px + 60, 230) : Math.max(px - 60, 70);
+        const line = document.createElementNS(NS, 'path');
+        line.setAttribute('class', 'pin-line');
+        line.setAttribute('d', `M${px},${py} L${kx},${ky} L${ex},${ky}`);
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('class', 'pin-dot');
+        dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('r', 3);
+        const text = document.createElementNS(NS, 'text');
+        text.setAttribute('class', 'pin-text');
+        text.setAttribute('x', ex); text.setAttribute('y', ky - 8);
+        text.setAttribute('text-anchor', right ? 'end' : 'start');
+        text.textContent = g.dataset.label;
+        const sub = document.createElementNS(NS, 'text');
+        sub.setAttribute('class', 'pin-text pin-sub');
+        sub.setAttribute('x', ex); sub.setAttribute('y', ky + 16);
+        sub.setAttribute('text-anchor', right ? 'end' : 'start');
+        sub.textContent = 'problem area';
+        pins.append(line, dot, text, sub);
     }
 
     // Hover labels
@@ -101,8 +144,8 @@
         g.addEventListener('mousemove', (e) => {
             const r = panel.getBoundingClientRect();
             tip.textContent = g.dataset.label;
-            tip.style.left = (e.clientX - r.left + 12) + 'px';
-            tip.style.top = (e.clientY - r.top + 12) + 'px';
+            tip.style.left = (e.clientX - r.left + 14) + 'px';
+            tip.style.top = (e.clientY - r.top + 14) + 'px';
             tip.style.opacity = 1;
         });
         g.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
