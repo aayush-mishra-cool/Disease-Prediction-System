@@ -4,7 +4,7 @@ A machine learning-powered web application that predicts diseases based on user-
 
 ## 🎯 Features
 
-- **Disease prediction**: Random Forest model, 85 diseases (41 from the original data + 44 added in dataset/extra_diseases.json), 192 symptoms, top 3 results with confidence %
+- **Disease prediction**: Random Forest model, 84 diseases (41 from the original data + 43 added in dataset/extra_diseases.json), 192 symptoms, top 3 results with confidence %
 - **Animated human body**: body is drawn and scanned on page load, picked symptoms glow yellow, and after prediction it zooms to the problem area (liver, lungs, skin...) and pulses red
 - **Searchable symptom picker** with spelling correction
 - **Doctors near you on a map**: nearby doctors, clinics and hospitals (OpenStreetMap, free) on a Leaflet map with distance, travel time, "fastest to reach", right specialist, timing (when listed), typical fees, directions, call button and star reviews from our users
@@ -30,7 +30,7 @@ A machine learning-powered web application that predicts diseases based on user-
 ## 📊 Dataset Information
 
 The system uses comprehensive medical datasets containing:
-- **85 Diseases**: Including common conditions like diabetes, hypertension, allergies, etc.
+- **84 Diseases**: Including common conditions like diabetes, hypertension, allergies, etc.
 - **132 Symptoms**: Comprehensive symptom database for accurate predictions
 - **Medical Recommendations**: Curated medications, diets, and workout plans for each disease
 

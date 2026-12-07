@@ -30,7 +30,7 @@ DISPLAY = {k: " ".join(n.split()) for k, n in zip(description["key"], descriptio
 
 # ---- Extra diseases (dataset/extra_diseases.json) ----
 # The original CSVs have 41 diseases. We add more common ones (viral fever, flu,
-# COVID-19, kidney stones, PCOS, ...) with their symptoms and advice. Training rows
+# kidney stones, PCOS, ...) with their symptoms and advice. Training rows
 # for them are made from their symptom list: each row keeps the 2 main symptoms and
 # a random part of the others, like the rows in Training.csv.
 with open("dataset/extra_diseases.json", encoding="utf-8") as _f:

@@ -1,266 +1,1755 @@
 [
- {"name": "Viral Fever", "symptoms": ["high fever", "headache", "muscle pain", "fatigue", "chills", "sweating", "loss of appetite", "mild fever"],
+ {
+  "name": "Viral Fever",
+  "symptoms": [
+   "high fever",
+   "headache",
+   "muscle pain",
+   "fatigue",
+   "chills",
+   "sweating",
+   "loss of appetite",
+   "mild fever"
+  ],
   "description": "Viral fever is a short fever caused by a virus, often with body ache and tiredness. It usually gets better in 3 to 5 days.",
-  "precautions": ["rest at home", "drink plenty of fluids", "check temperature twice a day", "see a doctor if fever lasts over 3 days"],
-  "medications": ["Paracetamol", "ORS", "Vitamin C"], "diet": ["Warm soups", "Coconut water", "Khichdi", "Fruits", "Plenty of water"],
-  "workout": ["Take full rest", "Sleep 8 hours", "Avoid cold drinks", "Light walk after fever goes"],
-  "specialist": ["General Physician", "general"], "region": ["blood"], "mild": true},
- {"name": "Influenza (Flu)", "symptoms": ["high fever", "chills", "cough", "sore throat", "muscle pain", "headache", "fatigue", "runny nose"],
+  "precautions": [
+   "rest at home",
+   "drink plenty of fluids",
+   "check temperature twice a day",
+   "see a doctor if fever lasts over 3 days"
+  ],
+  "medications": [
+   "Paracetamol",
+   "ORS",
+   "Vitamin C"
+  ],
+  "diet": [
+   "Warm soups",
+   "Coconut water",
+   "Khichdi",
+   "Fruits",
+   "Plenty of water"
+  ],
+  "workout": [
+   "Take full rest",
+   "Sleep 8 hours",
+   "Avoid cold drinks",
+   "Light walk after fever goes"
+  ],
+  "specialist": [
+   "General Physician",
+   "general"
+  ],
+  "region": [
+   "blood"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Influenza (Flu)",
+  "symptoms": [
+   "high fever",
+   "chills",
+   "cough",
+   "sore throat",
+   "muscle pain",
+   "headache",
+   "fatigue",
+   "runny nose"
+  ],
   "description": "Flu is an infection of the nose, throat and lungs by the influenza virus. It comes on suddenly with fever and body ache.",
-  "precautions": ["rest and stay home", "cover mouth when coughing", "wash hands often", "get a yearly flu vaccine"],
-  "medications": ["Paracetamol", "Oseltamivir (only if doctor advises)", "Steam inhalation", "Saline gargles"], "diet": ["Warm fluids", "Chicken or vegetable soup", "Honey with warm water", "Citrus fruits"],
-  "workout": ["Rest until fever goes", "Sleep well", "Gentle walk when better"],
-  "specialist": ["General Physician", "general"], "region": ["lungs", "nose"], "mild": true},
- {"name": "COVID-19", "symptoms": ["high fever", "cough", "fatigue", "loss of taste", "loss of smell", "breathlessness", "sore throat", "muscle pain", "headache"],
-  "description": "COVID-19 is an infection caused by the SARS-CoV-2 virus. Most people get mild illness, but breathing trouble needs urgent care.",
-  "precautions": ["isolate at home", "wear a mask near others", "check oxygen with a pulse oximeter", "go to hospital if oxygen is below 94%"],
-  "medications": ["Paracetamol", "Steam inhalation", "Vitamin D and Zinc (if doctor advises)"], "diet": ["Warm fluids", "Protein rich food", "Fruits", "Dal and rice"],
-  "workout": ["Lie on your stomach if breathless", "Breathing exercises", "Rest well"],
-  "specialist": ["General Physician / Pulmonologist", "pulmonology"], "region": ["lungs"], "mild": false},
- {"name": "Sinusitis", "symptoms": ["sinus pressure", "congestion", "headache", "runny nose", "facial pain", "loss of smell", "mild fever", "phlegm"],
+  "precautions": [
+   "rest and stay home",
+   "cover mouth when coughing",
+   "wash hands often",
+   "get a yearly flu vaccine"
+  ],
+  "medications": [
+   "Paracetamol",
+   "Oseltamivir (only if doctor advises)",
+   "Steam inhalation",
+   "Saline gargles"
+  ],
+  "diet": [
+   "Warm fluids",
+   "Chicken or vegetable soup",
+   "Honey with warm water",
+   "Citrus fruits"
+  ],
+  "workout": [
+   "Rest until fever goes",
+   "Sleep well",
+   "Gentle walk when better"
+  ],
+  "specialist": [
+   "General Physician",
+   "general"
+  ],
+  "region": [
+   "lungs",
+   "nose"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Sinusitis",
+  "symptoms": [
+   "sinus pressure",
+   "congestion",
+   "headache",
+   "runny nose",
+   "facial pain",
+   "loss of smell",
+   "mild fever",
+   "phlegm"
+  ],
   "description": "Sinusitis is swelling of the sinuses around the nose, causing blocked nose, face pain and headache.",
-  "precautions": ["steam inhalation twice a day", "saline nasal spray", "avoid cold and dust", "drink warm water"],
-  "medications": ["Saline nasal spray", "Decongestants", "Antihistamines", "Paracetamol"], "diet": ["Warm soups", "Ginger tea", "Turmeric milk", "Plenty of water"],
-  "workout": ["Steam after workout", "Avoid swimming in cold water", "Light exercise"],
-  "specialist": ["ENT Specialist", "otolaryngology"], "region": ["nose"], "mild": true},
- {"name": "Tonsillitis", "symptoms": ["sore throat", "difficulty swallowing", "high fever", "swelled lymph nodes", "headache", "patches in throat", "bad breath"],
+  "precautions": [
+   "steam inhalation twice a day",
+   "saline nasal spray",
+   "avoid cold and dust",
+   "drink warm water"
+  ],
+  "medications": [
+   "Saline nasal spray",
+   "Decongestants",
+   "Antihistamines",
+   "Paracetamol"
+  ],
+  "diet": [
+   "Warm soups",
+   "Ginger tea",
+   "Turmeric milk",
+   "Plenty of water"
+  ],
+  "workout": [
+   "Steam after workout",
+   "Avoid swimming in cold water",
+   "Light exercise"
+  ],
+  "specialist": [
+   "ENT Specialist",
+   "otolaryngology"
+  ],
+  "region": [
+   "nose"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Tonsillitis",
+  "symptoms": [
+   "sore throat",
+   "difficulty swallowing",
+   "high fever",
+   "swelled lymph nodes",
+   "headache",
+   "patches in throat",
+   "bad breath"
+  ],
   "description": "Tonsillitis is infection of the tonsils at the back of the throat, giving a painful throat and fever.",
-  "precautions": ["warm salt water gargles", "drink warm fluids", "rest your voice", "see a doctor if you cannot swallow water"],
-  "medications": ["Paracetamol", "Throat lozenges", "Antibiotics (only if doctor advises)"], "diet": ["Soft food", "Warm soups", "Honey", "Avoid cold and spicy food"],
-  "workout": ["Rest", "Avoid shouting", "Sleep well"],
-  "specialist": ["ENT Specialist", "otolaryngology"], "region": ["nose"], "mild": true},
- {"name": "Bronchitis", "symptoms": ["cough", "mucoid sputum", "chest tightness", "fatigue", "mild fever", "breathlessness", "wheezing"],
+  "precautions": [
+   "warm salt water gargles",
+   "drink warm fluids",
+   "rest your voice",
+   "see a doctor if you cannot swallow water"
+  ],
+  "medications": [
+   "Paracetamol",
+   "Throat lozenges",
+   "Antibiotics (only if doctor advises)"
+  ],
+  "diet": [
+   "Soft food",
+   "Warm soups",
+   "Honey",
+   "Avoid cold and spicy food"
+  ],
+  "workout": [
+   "Rest",
+   "Avoid shouting",
+   "Sleep well"
+  ],
+  "specialist": [
+   "ENT Specialist",
+   "otolaryngology"
+  ],
+  "region": [
+   "nose"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Bronchitis",
+  "symptoms": [
+   "cough",
+   "mucoid sputum",
+   "chest tightness",
+   "fatigue",
+   "mild fever",
+   "breathlessness",
+   "wheezing"
+  ],
   "description": "Bronchitis is swelling of the air tubes to the lungs, giving a cough with mucus that can last 2 to 3 weeks.",
-  "precautions": ["stop smoking", "steam inhalation", "drink warm fluids", "avoid dust and smoke"],
-  "medications": ["Cough syrup (expectorant)", "Paracetamol", "Inhaler (if doctor advises)"], "diet": ["Warm water", "Honey and ginger", "Turmeric milk", "Fruits"],
-  "workout": ["Breathing exercises", "Slow walks", "Avoid heavy exercise while coughing"],
-  "specialist": ["Pulmonologist", "pulmonology"], "region": ["lungs"], "mild": true},
- {"name": "Conjunctivitis (Eye flu)", "symptoms": ["redness of eyes", "watering from eyes", "itchy eyes", "eye discharge", "swollen eyelid", "sensitivity to light"],
+  "precautions": [
+   "stop smoking",
+   "steam inhalation",
+   "drink warm fluids",
+   "avoid dust and smoke"
+  ],
+  "medications": [
+   "Cough syrup (expectorant)",
+   "Paracetamol",
+   "Inhaler (if doctor advises)"
+  ],
+  "diet": [
+   "Warm water",
+   "Honey and ginger",
+   "Turmeric milk",
+   "Fruits"
+  ],
+  "workout": [
+   "Breathing exercises",
+   "Slow walks",
+   "Avoid heavy exercise while coughing"
+  ],
+  "specialist": [
+   "Pulmonologist",
+   "pulmonology"
+  ],
+  "region": [
+   "lungs"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Conjunctivitis (Eye flu)",
+  "symptoms": [
+   "redness of eyes",
+   "watering from eyes",
+   "itchy eyes",
+   "eye discharge",
+   "swollen eyelid",
+   "sensitivity to light"
+  ],
   "description": "Conjunctivitis, or eye flu, is infection or allergy of the thin layer over the eye, making it red, watery and sticky.",
-  "precautions": ["do not touch or rub eyes", "wash hands often", "use your own towel", "wear dark glasses"],
-  "medications": ["Lubricating eye drops", "Antibiotic eye drops (if doctor advises)", "Antihistamine eye drops"], "diet": ["Vitamin A rich food", "Carrots", "Green leafy vegetables", "Plenty of water"],
-  "workout": ["Avoid swimming", "Rest your eyes", "Less screen time"],
-  "specialist": ["Eye Specialist (Ophthalmologist)", "ophthalmology"], "region": ["eyes"], "mild": true},
- {"name": "Cataract", "symptoms": ["cloudy vision", "blurred and distorted vision", "halos around lights", "sensitivity to light", "poor night vision"],
+  "precautions": [
+   "do not touch or rub eyes",
+   "wash hands often",
+   "use your own towel",
+   "wear dark glasses"
+  ],
+  "medications": [
+   "Lubricating eye drops",
+   "Antibiotic eye drops (if doctor advises)",
+   "Antihistamine eye drops"
+  ],
+  "diet": [
+   "Vitamin A rich food",
+   "Carrots",
+   "Green leafy vegetables",
+   "Plenty of water"
+  ],
+  "workout": [
+   "Avoid swimming",
+   "Rest your eyes",
+   "Less screen time"
+  ],
+  "specialist": [
+   "Eye Specialist (Ophthalmologist)",
+   "ophthalmology"
+  ],
+  "region": [
+   "eyes"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Cataract",
+  "symptoms": [
+   "cloudy vision",
+   "blurred and distorted vision",
+   "halos around lights",
+   "sensitivity to light",
+   "poor night vision"
+  ],
   "description": "Cataract is clouding of the eye lens, common with age, that slowly makes vision blurry. It is fixed with a small surgery.",
-  "precautions": ["get an eye check up", "use good light for reading", "wear sunglasses outside", "control sugar if diabetic"],
-  "medications": ["Updated glasses", "Cataract surgery (when advised)"], "diet": ["Green vegetables", "Fruits rich in vitamin C", "Nuts", "Fish"],
-  "workout": ["Daily walk", "Avoid driving at night", "Eye exercises"],
-  "specialist": ["Eye Specialist (Ophthalmologist)", "ophthalmology"], "region": ["eyes"], "mild": false},
- {"name": "Glaucoma", "symptoms": ["eye pain", "blurred and distorted vision", "halos around lights", "headache", "redness of eyes", "nausea"],
+  "precautions": [
+   "get an eye check up",
+   "use good light for reading",
+   "wear sunglasses outside",
+   "control sugar if diabetic"
+  ],
+  "medications": [
+   "Updated glasses",
+   "Cataract surgery (when advised)"
+  ],
+  "diet": [
+   "Green vegetables",
+   "Fruits rich in vitamin C",
+   "Nuts",
+   "Fish"
+  ],
+  "workout": [
+   "Daily walk",
+   "Avoid driving at night",
+   "Eye exercises"
+  ],
+  "specialist": [
+   "Eye Specialist (Ophthalmologist)",
+   "ophthalmology"
+  ],
+  "region": [
+   "eyes"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Glaucoma",
+  "symptoms": [
+   "eye pain",
+   "blurred and distorted vision",
+   "halos around lights",
+   "headache",
+   "redness of eyes",
+   "nausea"
+  ],
   "description": "Glaucoma is high pressure inside the eye that can damage the eye nerve. Sudden eye pain with blurred vision is an emergency.",
-  "precautions": ["see an eye doctor soon", "do not miss eye drops", "regular eye pressure check", "tell family members to get checked"],
-  "medications": ["Eye pressure lowering drops (doctor prescribed)"], "diet": ["Green leafy vegetables", "Fruits", "Limit caffeine"],
-  "workout": ["Daily walk", "Avoid head-down yoga poses"],
-  "specialist": ["Eye Specialist (Ophthalmologist)", "ophthalmology"], "region": ["eyes"], "mild": false},
- {"name": "Stye", "symptoms": ["painful lump on eyelid", "swollen eyelid", "redness of eyes", "watering from eyes", "itchy eyes"],
+  "precautions": [
+   "see an eye doctor soon",
+   "do not miss eye drops",
+   "regular eye pressure check",
+   "tell family members to get checked"
+  ],
+  "medications": [
+   "Eye pressure lowering drops (doctor prescribed)"
+  ],
+  "diet": [
+   "Green leafy vegetables",
+   "Fruits",
+   "Limit caffeine"
+  ],
+  "workout": [
+   "Daily walk",
+   "Avoid head-down yoga poses"
+  ],
+  "specialist": [
+   "Eye Specialist (Ophthalmologist)",
+   "ophthalmology"
+  ],
+  "region": [
+   "eyes"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Stye",
+  "symptoms": [
+   "painful lump on eyelid",
+   "swollen eyelid",
+   "redness of eyes",
+   "watering from eyes",
+   "itchy eyes"
+  ],
   "description": "A stye is a small painful pimple on the edge of the eyelid caused by an infected oil gland.",
-  "precautions": ["warm compress 3 times a day", "do not squeeze it", "avoid eye makeup", "wash hands before touching eyes"],
-  "medications": ["Warm compress", "Antibiotic eye ointment (if doctor advises)"], "diet": ["Plenty of water", "Fruits", "Vegetables"],
-  "workout": ["Normal routine", "Less screen time"],
-  "specialist": ["Eye Specialist (Ophthalmologist)", "ophthalmology"], "region": ["eyes"], "mild": true},
- {"name": "Ear Infection (Otitis)", "symptoms": ["ear pain", "ear discharge", "hearing loss", "mild fever", "headache", "irritability"],
+  "precautions": [
+   "warm compress 3 times a day",
+   "do not squeeze it",
+   "avoid eye makeup",
+   "wash hands before touching eyes"
+  ],
+  "medications": [
+   "Warm compress",
+   "Antibiotic eye ointment (if doctor advises)"
+  ],
+  "diet": [
+   "Plenty of water",
+   "Fruits",
+   "Vegetables"
+  ],
+  "workout": [
+   "Normal routine",
+   "Less screen time"
+  ],
+  "specialist": [
+   "Eye Specialist (Ophthalmologist)",
+   "ophthalmology"
+  ],
+  "region": [
+   "eyes"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Ear Infection (Otitis)",
+  "symptoms": [
+   "ear pain",
+   "ear discharge",
+   "hearing loss",
+   "mild fever",
+   "headache",
+   "irritability"
+  ],
   "description": "An ear infection is infection of the middle or outer ear, causing ear pain, discharge and blocked hearing.",
-  "precautions": ["keep the ear dry", "do not put oil or cotton buds in the ear", "see a doctor if discharge comes", "treat cold early"],
-  "medications": ["Paracetamol", "Ear drops (doctor prescribed)", "Antibiotics (if doctor advises)"], "diet": ["Warm fluids", "Soft food", "Fruits"],
-  "workout": ["Avoid swimming", "Rest"],
-  "specialist": ["ENT Specialist", "otolaryngology"], "region": ["ears"], "mild": true},
- {"name": "Anemia", "symptoms": ["fatigue", "pale skin", "dizziness", "breathlessness", "cold hands and feets", "brittle nails", "fast heart rate", "headache"],
+  "precautions": [
+   "keep the ear dry",
+   "do not put oil or cotton buds in the ear",
+   "see a doctor if discharge comes",
+   "treat cold early"
+  ],
+  "medications": [
+   "Paracetamol",
+   "Ear drops (doctor prescribed)",
+   "Antibiotics (if doctor advises)"
+  ],
+  "diet": [
+   "Warm fluids",
+   "Soft food",
+   "Fruits"
+  ],
+  "workout": [
+   "Avoid swimming",
+   "Rest"
+  ],
+  "specialist": [
+   "ENT Specialist",
+   "otolaryngology"
+  ],
+  "region": [
+   "ears"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Anemia",
+  "symptoms": [
+   "fatigue",
+   "pale skin",
+   "dizziness",
+   "breathlessness",
+   "cold hands and feets",
+   "brittle nails",
+   "fast heart rate",
+   "headache"
+  ],
   "description": "Anemia means low hemoglobin in the blood, often from low iron, making you tired, pale and breathless.",
-  "precautions": ["get a blood test (CBC)", "eat iron rich food", "treat heavy periods", "deworming if advised"],
-  "medications": ["Iron tablets", "Folic acid", "Vitamin B12 (if low)"], "diet": ["Spinach", "Jaggery", "Dates", "Pomegranate", "Beetroot", "Eggs"],
-  "workout": ["Light walks", "Yoga", "Avoid heavy exercise until better"],
-  "specialist": ["General Physician", "general"], "region": ["blood"], "mild": true},
- {"name": "Kidney Stones", "symptoms": ["flank pain", "blood in urine", "nausea", "vomiting", "burning micturition", "abdominal pain", "foul smell of urine"],
+  "precautions": [
+   "get a blood test (CBC)",
+   "eat iron rich food",
+   "treat heavy periods",
+   "deworming if advised"
+  ],
+  "medications": [
+   "Iron tablets",
+   "Folic acid",
+   "Vitamin B12 (if low)"
+  ],
+  "diet": [
+   "Spinach",
+   "Jaggery",
+   "Dates",
+   "Pomegranate",
+   "Beetroot",
+   "Eggs"
+  ],
+  "workout": [
+   "Light walks",
+   "Yoga",
+   "Avoid heavy exercise until better"
+  ],
+  "specialist": [
+   "General Physician",
+   "general"
+  ],
+  "region": [
+   "blood"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Kidney Stones",
+  "symptoms": [
+   "flank pain",
+   "blood in urine",
+   "nausea",
+   "vomiting",
+   "burning micturition",
+   "abdominal pain",
+   "foul smell of urine"
+  ],
   "description": "Kidney stones are hard deposits that form in the kidney and cause severe pain in the side and back when they move.",
-  "precautions": ["drink 3 litres of water daily", "less salt", "go to hospital if pain is severe or with fever", "keep urine clear"],
-  "medications": ["Pain relief (doctor prescribed)", "Tamsulosin (if doctor advises)", "Potassium citrate"], "diet": ["Plenty of water", "Lemon water", "Coconut water", "Less salt and red meat"],
-  "workout": ["Stay active", "Walk daily", "Avoid dehydration during exercise"],
-  "specialist": ["Urologist", "urology"], "region": ["kidneys"], "mild": false},
- {"name": "Kidney Infection", "symptoms": ["high fever", "flank pain", "burning micturition", "chills", "vomiting", "foul smell of urine", "continuous feel of urine"],
+  "precautions": [
+   "drink 3 litres of water daily",
+   "less salt",
+   "go to hospital if pain is severe or with fever",
+   "keep urine clear"
+  ],
+  "medications": [
+   "Pain relief (doctor prescribed)",
+   "Tamsulosin (if doctor advises)",
+   "Potassium citrate"
+  ],
+  "diet": [
+   "Plenty of water",
+   "Lemon water",
+   "Coconut water",
+   "Less salt and red meat"
+  ],
+  "workout": [
+   "Stay active",
+   "Walk daily",
+   "Avoid dehydration during exercise"
+  ],
+  "specialist": [
+   "Urologist",
+   "urology"
+  ],
+  "region": [
+   "kidneys"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Kidney Infection",
+  "symptoms": [
+   "high fever",
+   "flank pain",
+   "burning micturition",
+   "chills",
+   "vomiting",
+   "foul smell of urine",
+   "continuous feel of urine"
+  ],
   "description": "A kidney infection (pyelonephritis) is a urine infection that has reached the kidney. It needs treatment quickly.",
-  "precautions": ["see a doctor today", "drink plenty of water", "complete antibiotic course", "do not hold urine"],
-  "medications": ["Antibiotics (doctor prescribed)", "Paracetamol"], "diet": ["Plenty of water", "Coconut water", "Cranberry juice", "Light food"],
-  "workout": ["Rest", "Walk when better"],
-  "specialist": ["Urologist / Nephrologist", "urology"], "region": ["kidneys", "bladder"], "mild": false},
- {"name": "Appendicitis", "symptoms": ["right lower abdominal pain", "abdominal pain", "nausea", "vomiting", "loss of appetite", "mild fever", "constipation"],
+  "precautions": [
+   "see a doctor today",
+   "drink plenty of water",
+   "complete antibiotic course",
+   "do not hold urine"
+  ],
+  "medications": [
+   "Antibiotics (doctor prescribed)",
+   "Paracetamol"
+  ],
+  "diet": [
+   "Plenty of water",
+   "Coconut water",
+   "Cranberry juice",
+   "Light food"
+  ],
+  "workout": [
+   "Rest",
+   "Walk when better"
+  ],
+  "specialist": [
+   "Urologist / Nephrologist",
+   "urology"
+  ],
+  "region": [
+   "kidneys",
+   "bladder"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Appendicitis",
+  "symptoms": [
+   "right lower abdominal pain",
+   "abdominal pain",
+   "nausea",
+   "vomiting",
+   "loss of appetite",
+   "mild fever",
+   "constipation"
+  ],
   "description": "Appendicitis is swelling of the appendix. Pain starts near the belly button and moves to the lower right side. It is an emergency.",
-  "precautions": ["go to hospital now", "do not eat or drink until seen", "do not take painkillers or laxatives", "do not apply heat"],
-  "medications": ["Surgery (appendectomy) in hospital", "Antibiotics in hospital"], "diet": ["Nothing by mouth until a doctor sees you"],
-  "workout": ["Rest", "Follow surgeon advice after surgery"],
-  "specialist": ["General Surgeon (Emergency)", "surgery"], "region": ["intestines"], "mild": false, "emergency": true},
- {"name": "Food Poisoning", "symptoms": ["vomiting", "diarrhoea", "stomach pain", "nausea", "mild fever", "dehydration", "cramps"],
+  "precautions": [
+   "go to hospital now",
+   "do not eat or drink until seen",
+   "do not take painkillers or laxatives",
+   "do not apply heat"
+  ],
+  "medications": [
+   "Surgery (appendectomy) in hospital",
+   "Antibiotics in hospital"
+  ],
+  "diet": [
+   "Nothing by mouth until a doctor sees you"
+  ],
+  "workout": [
+   "Rest",
+   "Follow surgeon advice after surgery"
+  ],
+  "specialist": [
+   "General Surgeon (Emergency)",
+   "surgery"
+  ],
+  "region": [
+   "intestines"
+  ],
+  "mild": false,
+  "emergency": true
+ },
+ {
+  "name": "Food Poisoning",
+  "symptoms": [
+   "vomiting",
+   "diarrhoea",
+   "stomach pain",
+   "nausea",
+   "mild fever",
+   "dehydration",
+   "cramps"
+  ],
   "description": "Food poisoning comes from eating spoiled or dirty food, causing vomiting and loose motions within hours.",
-  "precautions": ["drink ORS after every loose motion", "eat light food", "wash hands", "see a doctor if blood in stool or no urine"],
-  "medications": ["ORS", "Zinc (for children)", "Probiotics"], "diet": ["ORS", "Banana", "Rice", "Curd", "Toast"],
-  "workout": ["Rest", "Avoid exercise until recovered"],
-  "specialist": ["General Physician", "general"], "region": ["stomach", "intestines"], "mild": true},
- {"name": "Gastritis", "symptoms": ["stomach pain", "acidity", "nausea", "indigestion", "loss of appetite", "vomiting", "passage of gases"],
+  "precautions": [
+   "drink ORS after every loose motion",
+   "eat light food",
+   "wash hands",
+   "see a doctor if blood in stool or no urine"
+  ],
+  "medications": [
+   "ORS",
+   "Zinc (for children)",
+   "Probiotics"
+  ],
+  "diet": [
+   "ORS",
+   "Banana",
+   "Rice",
+   "Curd",
+   "Toast"
+  ],
+  "workout": [
+   "Rest",
+   "Avoid exercise until recovered"
+  ],
+  "specialist": [
+   "General Physician",
+   "general"
+  ],
+  "region": [
+   "stomach",
+   "intestines"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Gastritis",
+  "symptoms": [
+   "stomach pain",
+   "acidity",
+   "nausea",
+   "indigestion",
+   "loss of appetite",
+   "vomiting",
+   "passage of gases"
+  ],
   "description": "Gastritis is swelling of the stomach lining, causing burning pain in the upper belly, often from spicy food, painkillers or stress.",
-  "precautions": ["eat small meals on time", "avoid spicy and oily food", "avoid painkillers without advice", "avoid alcohol and smoking"],
-  "medications": ["Antacids", "Pantoprazole (if doctor advises)", "Sucralfate"], "diet": ["Curd", "Banana", "Oats", "Coconut water", "Avoid tea and coffee on empty stomach"],
-  "workout": ["Walk after meals", "Yoga", "Stress control"],
-  "specialist": ["Gastroenterologist", "gastroenterology"], "region": ["stomach"], "mild": true},
- {"name": "Irritable Bowel Syndrome (IBS)", "symptoms": ["abdominal pain", "constipation", "diarrhoea", "passage of gases", "belly pain", "cramps", "anxiety"],
+  "precautions": [
+   "eat small meals on time",
+   "avoid spicy and oily food",
+   "avoid painkillers without advice",
+   "avoid alcohol and smoking"
+  ],
+  "medications": [
+   "Antacids",
+   "Pantoprazole (if doctor advises)",
+   "Sucralfate"
+  ],
+  "diet": [
+   "Curd",
+   "Banana",
+   "Oats",
+   "Coconut water",
+   "Avoid tea and coffee on empty stomach"
+  ],
+  "workout": [
+   "Walk after meals",
+   "Yoga",
+   "Stress control"
+  ],
+  "specialist": [
+   "Gastroenterologist",
+   "gastroenterology"
+  ],
+  "region": [
+   "stomach"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Irritable Bowel Syndrome (IBS)",
+  "symptoms": [
+   "abdominal pain",
+   "constipation",
+   "diarrhoea",
+   "passage of gases",
+   "belly pain",
+   "cramps",
+   "anxiety"
+  ],
   "description": "IBS is a long term gut problem with belly pain, gas and changing bowel habits, often worse with stress.",
-  "precautions": ["note which foods trigger it", "eat on time", "manage stress", "see a doctor if blood in stool or weight loss"],
-  "medications": ["Fibre supplements", "Antispasmodics", "Probiotics"], "diet": ["Low FODMAP food", "Curd", "Oats", "Plenty of water", "Avoid fried food"],
-  "workout": ["Daily walk", "Yoga", "Meditation"],
-  "specialist": ["Gastroenterologist", "gastroenterology"], "region": ["intestines"], "mild": true},
- {"name": "Cholera", "symptoms": ["diarrhoea", "rice water stool", "vomiting", "dehydration", "sunken eyes", "cramps", "severe thirst"],
+  "precautions": [
+   "note which foods trigger it",
+   "eat on time",
+   "manage stress",
+   "see a doctor if blood in stool or weight loss"
+  ],
+  "medications": [
+   "Fibre supplements",
+   "Antispasmodics",
+   "Probiotics"
+  ],
+  "diet": [
+   "Low FODMAP food",
+   "Curd",
+   "Oats",
+   "Plenty of water",
+   "Avoid fried food"
+  ],
+  "workout": [
+   "Daily walk",
+   "Yoga",
+   "Meditation"
+  ],
+  "specialist": [
+   "Gastroenterologist",
+   "gastroenterology"
+  ],
+  "region": [
+   "intestines"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Cholera",
+  "symptoms": [
+   "diarrhoea",
+   "rice water stool",
+   "vomiting",
+   "dehydration",
+   "sunken eyes",
+   "cramps",
+   "severe thirst"
+  ],
   "description": "Cholera is a bacterial infection from dirty water that causes heavy watery loose motions and fast dehydration.",
-  "precautions": ["start ORS right away", "go to hospital if very weak", "drink boiled water only", "wash hands with soap"],
-  "medications": ["ORS", "IV fluids (in hospital)", "Antibiotics (doctor prescribed)", "Zinc"], "diet": ["ORS", "Rice water", "Banana", "Coconut water"],
-  "workout": ["Full rest"],
-  "specialist": ["General Physician", "general"], "region": ["intestines"], "mild": false},
- {"name": "Chikungunya", "symptoms": ["high fever", "joint pain", "swelling joints", "muscle pain", "headache", "skin rash", "fatigue"],
+  "precautions": [
+   "start ORS right away",
+   "go to hospital if very weak",
+   "drink boiled water only",
+   "wash hands with soap"
+  ],
+  "medications": [
+   "ORS",
+   "IV fluids (in hospital)",
+   "Antibiotics (doctor prescribed)",
+   "Zinc"
+  ],
+  "diet": [
+   "ORS",
+   "Rice water",
+   "Banana",
+   "Coconut water"
+  ],
+  "workout": [
+   "Full rest"
+  ],
+  "specialist": [
+   "General Physician",
+   "general"
+  ],
+  "region": [
+   "intestines"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Chikungunya",
+  "symptoms": [
+   "high fever",
+   "joint pain",
+   "swelling joints",
+   "muscle pain",
+   "headache",
+   "skin rash",
+   "fatigue"
+  ],
   "description": "Chikungunya is a mosquito-borne viral fever with very painful joints that can last for weeks.",
-  "precautions": ["use mosquito nets and repellent", "rest well", "drink fluids", "avoid painkillers other than paracetamol until dengue is ruled out"],
-  "medications": ["Paracetamol", "Fluids"], "diet": ["Papaya", "Coconut water", "Soups", "Turmeric milk"],
-  "workout": ["Gentle joint movement", "Rest", "Physiotherapy if pain stays"],
-  "specialist": ["General Physician", "general"], "region": ["joints", "blood"], "mild": false},
- {"name": "Measles", "symptoms": ["high fever", "red spots over body", "cough", "runny nose", "redness of eyes", "watering from eyes", "skin rash"],
+  "precautions": [
+   "use mosquito nets and repellent",
+   "rest well",
+   "drink fluids",
+   "avoid painkillers other than paracetamol until dengue is ruled out"
+  ],
+  "medications": [
+   "Paracetamol",
+   "Fluids"
+  ],
+  "diet": [
+   "Papaya",
+   "Coconut water",
+   "Soups",
+   "Turmeric milk"
+  ],
+  "workout": [
+   "Gentle joint movement",
+   "Rest",
+   "Physiotherapy if pain stays"
+  ],
+  "specialist": [
+   "General Physician",
+   "general"
+  ],
+  "region": [
+   "joints",
+   "blood"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Measles",
+  "symptoms": [
+   "high fever",
+   "red spots over body",
+   "cough",
+   "runny nose",
+   "redness of eyes",
+   "watering from eyes",
+   "skin rash"
+  ],
   "description": "Measles is a very infectious viral illness with fever and a red rash that starts on the face and spreads.",
-  "precautions": ["stay home away from others", "make sure children get MMR vaccine", "rest", "give vitamin A if doctor advises"],
-  "medications": ["Paracetamol", "Vitamin A", "Fluids"], "diet": ["Fluids", "Soft food", "Fruits"],
-  "workout": ["Rest"],
-  "specialist": ["General Physician / Paediatrician", "general"], "region": ["skin"], "mild": false},
- {"name": "Mumps", "symptoms": ["swollen jaw", "mild fever", "headache", "muscle pain", "difficulty swallowing", "loss of appetite"],
+  "precautions": [
+   "stay home away from others",
+   "make sure children get MMR vaccine",
+   "rest",
+   "give vitamin A if doctor advises"
+  ],
+  "medications": [
+   "Paracetamol",
+   "Vitamin A",
+   "Fluids"
+  ],
+  "diet": [
+   "Fluids",
+   "Soft food",
+   "Fruits"
+  ],
+  "workout": [
+   "Rest"
+  ],
+  "specialist": [
+   "General Physician / Paediatrician",
+   "general"
+  ],
+  "region": [
+   "skin"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Mumps",
+  "symptoms": [
+   "swollen jaw",
+   "mild fever",
+   "headache",
+   "muscle pain",
+   "difficulty swallowing",
+   "loss of appetite"
+  ],
   "description": "Mumps is a viral infection that swells the glands below the ears, giving puffy cheeks and jaw pain.",
-  "precautions": ["stay home for 5 days", "MMR vaccine", "rest", "warm or cold pack on the swelling"],
-  "medications": ["Paracetamol", "Fluids"], "diet": ["Soft food", "Soups", "Avoid sour food"],
-  "workout": ["Rest"],
-  "specialist": ["General Physician", "general"], "region": ["nose"], "mild": true},
- {"name": "Scabies", "symptoms": ["itching", "night itching", "small red bumps", "skin rash", "burrows on skin"],
+  "precautions": [
+   "stay home for 5 days",
+   "MMR vaccine",
+   "rest",
+   "warm or cold pack on the swelling"
+  ],
+  "medications": [
+   "Paracetamol",
+   "Fluids"
+  ],
+  "diet": [
+   "Soft food",
+   "Soups",
+   "Avoid sour food"
+  ],
+  "workout": [
+   "Rest"
+  ],
+  "specialist": [
+   "General Physician",
+   "general"
+  ],
+  "region": [
+   "nose"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Scabies",
+  "symptoms": [
+   "itching",
+   "night itching",
+   "small red bumps",
+   "skin rash",
+   "burrows on skin"
+  ],
   "description": "Scabies is a skin infection by tiny mites, causing strong itching that is worse at night and spreads by touch.",
-  "precautions": ["treat all family members together", "wash clothes and bedsheets in hot water", "do not share clothes", "cut nails short"],
-  "medications": ["Permethrin cream", "Ivermectin (doctor prescribed)", "Antihistamines for itch"], "diet": ["Normal healthy diet"],
-  "workout": ["Normal routine", "Bath daily"],
-  "specialist": ["Dermatologist", "dermatology"], "region": ["skin"], "mild": true},
- {"name": "Eczema", "symptoms": ["itching", "skin rash", "skin peeling", "dry skin", "red spots over body", "blister"],
+  "precautions": [
+   "treat all family members together",
+   "wash clothes and bedsheets in hot water",
+   "do not share clothes",
+   "cut nails short"
+  ],
+  "medications": [
+   "Permethrin cream",
+   "Ivermectin (doctor prescribed)",
+   "Antihistamines for itch"
+  ],
+  "diet": [
+   "Normal healthy diet"
+  ],
+  "workout": [
+   "Normal routine",
+   "Bath daily"
+  ],
+  "specialist": [
+   "Dermatologist",
+   "dermatology"
+  ],
+  "region": [
+   "skin"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Eczema",
+  "symptoms": [
+   "itching",
+   "skin rash",
+   "skin peeling",
+   "dry skin",
+   "red spots over body",
+   "blister"
+  ],
   "description": "Eczema (atopic dermatitis) makes skin dry, red and itchy, and it comes and goes.",
-  "precautions": ["use moisturiser twice a day", "use mild soap", "avoid scratching", "wear cotton clothes"],
-  "medications": ["Moisturiser", "Steroid cream (doctor prescribed)", "Antihistamines"], "diet": ["Omega-3 rich food", "Fruits", "Vegetables", "Avoid food that triggers it"],
-  "workout": ["Bath after sweating", "Avoid hot showers"],
-  "specialist": ["Dermatologist", "dermatology"], "region": ["skin"], "mild": true},
- {"name": "Vitiligo", "symptoms": ["white patches on skin", "dischromic patches", "early graying of hair"],
+  "precautions": [
+   "use moisturiser twice a day",
+   "use mild soap",
+   "avoid scratching",
+   "wear cotton clothes"
+  ],
+  "medications": [
+   "Moisturiser",
+   "Steroid cream (doctor prescribed)",
+   "Antihistamines"
+  ],
+  "diet": [
+   "Omega-3 rich food",
+   "Fruits",
+   "Vegetables",
+   "Avoid food that triggers it"
+  ],
+  "workout": [
+   "Bath after sweating",
+   "Avoid hot showers"
+  ],
+  "specialist": [
+   "Dermatologist",
+   "dermatology"
+  ],
+  "region": [
+   "skin"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Vitiligo",
+  "symptoms": [
+   "white patches on skin",
+   "dischromic patches",
+   "early graying of hair"
+  ],
   "description": "Vitiligo causes white patches on the skin where it loses colour. It is not infectious.",
-  "precautions": ["use sunscreen", "see a skin doctor early", "avoid skin injury", "it does not spread by touch"],
-  "medications": ["Steroid or tacrolimus cream (doctor prescribed)", "Light therapy"], "diet": ["Balanced diet", "Fruits", "Green vegetables"],
-  "workout": ["Normal routine", "Cover skin in strong sun"],
-  "specialist": ["Dermatologist", "dermatology"], "region": ["skin"], "mild": true},
- {"name": "Hair Fall (Alopecia)", "symptoms": ["hair loss", "itchy scalp", "brittle nails", "fatigue"],
+  "precautions": [
+   "use sunscreen",
+   "see a skin doctor early",
+   "avoid skin injury",
+   "it does not spread by touch"
+  ],
+  "medications": [
+   "Steroid or tacrolimus cream (doctor prescribed)",
+   "Light therapy"
+  ],
+  "diet": [
+   "Balanced diet",
+   "Fruits",
+   "Green vegetables"
+  ],
+  "workout": [
+   "Normal routine",
+   "Cover skin in strong sun"
+  ],
+  "specialist": [
+   "Dermatologist",
+   "dermatology"
+  ],
+  "region": [
+   "skin"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Hair Fall (Alopecia)",
+  "symptoms": [
+   "hair loss",
+   "itchy scalp",
+   "brittle nails",
+   "fatigue"
+  ],
   "description": "Hair fall can come from stress, low iron, thyroid problems or dandruff.",
-  "precautions": ["check iron, thyroid and vitamin D", "gentle hair care", "treat dandruff", "manage stress"],
-  "medications": ["Minoxidil (if doctor advises)", "Iron or Biotin supplements if low", "Anti-dandruff shampoo"], "diet": ["Eggs", "Nuts", "Green vegetables", "Dal"],
-  "workout": ["Exercise to reduce stress", "Sleep 7 to 8 hours"],
-  "specialist": ["Dermatologist", "dermatology"], "region": ["skin"], "mild": true},
- {"name": "PCOS", "symptoms": ["abnormal menstruation", "missed periods", "weight gain", "excess facial hair", "pus filled pimples", "hair loss", "mood swings"],
+  "precautions": [
+   "check iron, thyroid and vitamin D",
+   "gentle hair care",
+   "treat dandruff",
+   "manage stress"
+  ],
+  "medications": [
+   "Minoxidil (if doctor advises)",
+   "Iron or Biotin supplements if low",
+   "Anti-dandruff shampoo"
+  ],
+  "diet": [
+   "Eggs",
+   "Nuts",
+   "Green vegetables",
+   "Dal"
+  ],
+  "workout": [
+   "Exercise to reduce stress",
+   "Sleep 7 to 8 hours"
+  ],
+  "specialist": [
+   "Dermatologist",
+   "dermatology"
+  ],
+  "region": [
+   "skin"
+  ],
+  "mild": true
+ },
+ {
+  "name": "PCOS",
+  "symptoms": [
+   "abnormal menstruation",
+   "missed periods",
+   "weight gain",
+   "excess facial hair",
+   "pus filled pimples",
+   "hair loss",
+   "mood swings"
+  ],
   "description": "PCOS (polycystic ovary syndrome) is a hormone problem in women with irregular periods, weight gain, acne and extra hair.",
-  "precautions": ["see a gynaecologist", "keep weight in control", "regular exercise", "check sugar levels"],
-  "medications": ["Hormonal pills (doctor prescribed)", "Metformin (if doctor advises)"], "diet": ["Low sugar diet", "High fibre food", "Protein", "Avoid junk food"],
-  "workout": ["30 minutes exercise daily", "Yoga", "Strength training"],
-  "specialist": ["Gynaecologist", "gynaecology"], "region": ["uterus"], "mild": true},
- {"name": "Menstrual Cramps (Dysmenorrhea)", "symptoms": ["cramps", "pelvic pain", "back pain", "nausea", "abnormal menstruation", "fatigue"],
+  "precautions": [
+   "see a gynaecologist",
+   "keep weight in control",
+   "regular exercise",
+   "check sugar levels"
+  ],
+  "medications": [
+   "Hormonal pills (doctor prescribed)",
+   "Metformin (if doctor advises)"
+  ],
+  "diet": [
+   "Low sugar diet",
+   "High fibre food",
+   "Protein",
+   "Avoid junk food"
+  ],
+  "workout": [
+   "30 minutes exercise daily",
+   "Yoga",
+   "Strength training"
+  ],
+  "specialist": [
+   "Gynaecologist",
+   "gynaecology"
+  ],
+  "region": [
+   "uterus"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Menstrual Cramps (Dysmenorrhea)",
+  "symptoms": [
+   "cramps",
+   "pelvic pain",
+   "back pain",
+   "nausea",
+   "abnormal menstruation",
+   "fatigue"
+  ],
   "description": "Period cramps are pain in the lower belly before or during periods. Very strong pain should be checked by a doctor.",
-  "precautions": ["hot water bag on belly", "rest", "drink warm fluids", "see a doctor if pain stops daily work"],
-  "medications": ["Mefenamic acid or Ibuprofen (if doctor advises)", "Hot water bag"], "diet": ["Warm water", "Ginger tea", "Bananas", "Less salt and caffeine"],
-  "workout": ["Light stretching", "Yoga", "Walk"],
-  "specialist": ["Gynaecologist", "gynaecology"], "region": ["uterus"], "mild": true},
- {"name": "Anxiety Disorder", "symptoms": ["anxiety", "excessive worry", "restlessness", "palpitations", "trouble sleeping", "sweating", "lack of concentration"],
+  "precautions": [
+   "hot water bag on belly",
+   "rest",
+   "drink warm fluids",
+   "see a doctor if pain stops daily work"
+  ],
+  "medications": [
+   "Mefenamic acid or Ibuprofen (if doctor advises)",
+   "Hot water bag"
+  ],
+  "diet": [
+   "Warm water",
+   "Ginger tea",
+   "Bananas",
+   "Less salt and caffeine"
+  ],
+  "workout": [
+   "Light stretching",
+   "Yoga",
+   "Walk"
+  ],
+  "specialist": [
+   "Gynaecologist",
+   "gynaecology"
+  ],
+  "region": [
+   "uterus"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Anxiety Disorder",
+  "symptoms": [
+   "anxiety",
+   "excessive worry",
+   "restlessness",
+   "palpitations",
+   "trouble sleeping",
+   "sweating",
+   "lack of concentration"
+  ],
   "description": "Anxiety disorder is strong worry or fear most days that is hard to control and affects daily life.",
-  "precautions": ["talk to someone you trust", "practise slow breathing", "limit caffeine", "see a counsellor or psychiatrist"],
-  "medications": ["Counselling (CBT)", "Medicines only if a psychiatrist advises"], "diet": ["Regular meals", "Less tea and coffee", "Nuts", "Fruits"],
-  "workout": ["Daily walk", "Yoga and meditation", "Good sleep routine"],
-  "specialist": ["Psychiatrist / Psychologist", "psychiatry"], "region": ["brain"], "mild": true},
- {"name": "Depression", "symptoms": ["depression", "sadness", "loss of interest", "fatigue", "trouble sleeping", "lack of concentration", "loss of appetite"],
+  "precautions": [
+   "talk to someone you trust",
+   "practise slow breathing",
+   "limit caffeine",
+   "see a counsellor or psychiatrist"
+  ],
+  "medications": [
+   "Counselling (CBT)",
+   "Medicines only if a psychiatrist advises"
+  ],
+  "diet": [
+   "Regular meals",
+   "Less tea and coffee",
+   "Nuts",
+   "Fruits"
+  ],
+  "workout": [
+   "Daily walk",
+   "Yoga and meditation",
+   "Good sleep routine"
+  ],
+  "specialist": [
+   "Psychiatrist / Psychologist",
+   "psychiatry"
+  ],
+  "region": [
+   "brain"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Depression",
+  "symptoms": [
+   "depression",
+   "sadness",
+   "loss of interest",
+   "fatigue",
+   "trouble sleeping",
+   "lack of concentration",
+   "loss of appetite"
+  ],
   "description": "Depression is a low mood and loss of interest for more than two weeks. It is common and treatable. If you think of harming yourself, call 14416 (Tele-MANAS) now.",
-  "precautions": ["talk to family or friends", "see a psychiatrist or counsellor", "keep a daily routine", "call 14416 if you feel hopeless"],
-  "medications": ["Counselling", "Medicines only if a psychiatrist advises"], "diet": ["Regular meals", "Fruits", "Nuts", "Avoid alcohol"],
-  "workout": ["Daily walk in sunlight", "Exercise with a friend", "Sleep on time"],
-  "specialist": ["Psychiatrist / Psychologist", "psychiatry"], "region": ["brain"], "mild": true},
- {"name": "Insomnia", "symptoms": ["trouble sleeping", "fatigue", "irritability", "lack of concentration", "daytime sleepiness", "headache"],
+  "precautions": [
+   "talk to family or friends",
+   "see a psychiatrist or counsellor",
+   "keep a daily routine",
+   "call 14416 if you feel hopeless"
+  ],
+  "medications": [
+   "Counselling",
+   "Medicines only if a psychiatrist advises"
+  ],
+  "diet": [
+   "Regular meals",
+   "Fruits",
+   "Nuts",
+   "Avoid alcohol"
+  ],
+  "workout": [
+   "Daily walk in sunlight",
+   "Exercise with a friend",
+   "Sleep on time"
+  ],
+  "specialist": [
+   "Psychiatrist / Psychologist",
+   "psychiatry"
+  ],
+  "region": [
+   "brain"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Insomnia",
+  "symptoms": [
+   "trouble sleeping",
+   "fatigue",
+   "irritability",
+   "lack of concentration",
+   "daytime sleepiness",
+   "headache"
+  ],
   "description": "Insomnia is trouble falling or staying asleep, leaving you tired in the day.",
-  "precautions": ["same sleep time every day", "no screens 1 hour before bed", "no tea or coffee after 4 pm", "dark, quiet bedroom"],
-  "medications": ["Sleep routine first", "Medicines only if a doctor advises"], "diet": ["Warm milk", "Light dinner", "Avoid caffeine at night"],
-  "workout": ["Exercise in the morning", "Relaxation breathing at night"],
-  "specialist": ["General Physician / Psychiatrist", "general"], "region": ["brain"], "mild": true},
- {"name": "Gout", "symptoms": ["toe joint pain", "swelling joints", "joint pain", "redness of joint", "painful walking"],
+  "precautions": [
+   "same sleep time every day",
+   "no screens 1 hour before bed",
+   "no tea or coffee after 4 pm",
+   "dark, quiet bedroom"
+  ],
+  "medications": [
+   "Sleep routine first",
+   "Medicines only if a doctor advises"
+  ],
+  "diet": [
+   "Warm milk",
+   "Light dinner",
+   "Avoid caffeine at night"
+  ],
+  "workout": [
+   "Exercise in the morning",
+   "Relaxation breathing at night"
+  ],
+  "specialist": [
+   "General Physician / Psychiatrist",
+   "general"
+  ],
+  "region": [
+   "brain"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Gout",
+  "symptoms": [
+   "toe joint pain",
+   "swelling joints",
+   "joint pain",
+   "redness of joint",
+   "painful walking"
+  ],
   "description": "Gout is a type of arthritis from high uric acid, causing sudden severe pain and swelling, often in the big toe.",
-  "precautions": ["drink plenty of water", "avoid alcohol", "less red meat and sea food", "check uric acid"],
-  "medications": ["Colchicine or NSAIDs (doctor prescribed)", "Allopurinol (long term, if advised)"], "diet": ["Plenty of water", "Cherries", "Low-fat milk", "Avoid red meat and alcohol"],
-  "workout": ["Rest the joint during attack", "Regular walking later", "Keep weight in control"],
-  "specialist": ["Rheumatologist", "rheumatology"], "region": ["joints"], "mild": false},
- {"name": "Sciatica", "symptoms": ["back pain", "pain radiating to leg", "numbness", "tingling in legs", "weakness in limbs", "painful walking"],
+  "precautions": [
+   "drink plenty of water",
+   "avoid alcohol",
+   "less red meat and sea food",
+   "check uric acid"
+  ],
+  "medications": [
+   "Colchicine or NSAIDs (doctor prescribed)",
+   "Allopurinol (long term, if advised)"
+  ],
+  "diet": [
+   "Plenty of water",
+   "Cherries",
+   "Low-fat milk",
+   "Avoid red meat and alcohol"
+  ],
+  "workout": [
+   "Rest the joint during attack",
+   "Regular walking later",
+   "Keep weight in control"
+  ],
+  "specialist": [
+   "Rheumatologist",
+   "rheumatology"
+  ],
+  "region": [
+   "joints"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Sciatica",
+  "symptoms": [
+   "back pain",
+   "pain radiating to leg",
+   "numbness",
+   "tingling in legs",
+   "weakness in limbs",
+   "painful walking"
+  ],
   "description": "Sciatica is pain from a pressed nerve in the lower back that travels down the leg.",
-  "precautions": ["avoid lifting heavy things", "good sitting posture", "hot pack on lower back", "see a doctor if you lose bladder control"],
-  "medications": ["Pain relief (doctor prescribed)", "Physiotherapy"], "diet": ["Calcium rich food", "Vitamin D", "Healthy weight"],
-  "workout": ["Back stretching", "Physiotherapy", "Walking"],
-  "specialist": ["Orthopedic", "orthopaedics"], "region": ["spine", "legs"], "mild": false},
- {"name": "Carpal Tunnel Syndrome", "symptoms": ["tingling in hands", "numbness", "weakness in limbs", "wrist pain"],
+  "precautions": [
+   "avoid lifting heavy things",
+   "good sitting posture",
+   "hot pack on lower back",
+   "see a doctor if you lose bladder control"
+  ],
+  "medications": [
+   "Pain relief (doctor prescribed)",
+   "Physiotherapy"
+  ],
+  "diet": [
+   "Calcium rich food",
+   "Vitamin D",
+   "Healthy weight"
+  ],
+  "workout": [
+   "Back stretching",
+   "Physiotherapy",
+   "Walking"
+  ],
+  "specialist": [
+   "Orthopedic",
+   "orthopaedics"
+  ],
+  "region": [
+   "spine",
+   "legs"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Carpal Tunnel Syndrome",
+  "symptoms": [
+   "tingling in hands",
+   "numbness",
+   "weakness in limbs",
+   "wrist pain"
+  ],
   "description": "Carpal tunnel syndrome is a pressed nerve at the wrist, causing tingling and numbness in the fingers.",
-  "precautions": ["take breaks from typing", "wrist splint at night", "keep wrist straight", "see a doctor if weakness grows"],
-  "medications": ["Wrist splint", "Pain relief (if doctor advises)"], "diet": ["Balanced diet", "Vitamin B rich food"],
-  "workout": ["Wrist stretches", "Hand exercises"],
-  "specialist": ["Orthopedic", "orthopaedics"], "region": ["joints"], "mild": true},
- {"name": "Dental Cavity / Toothache", "symptoms": ["toothache", "sensitivity to cold", "bad breath", "swollen jaw", "bleeding gums"],
+  "precautions": [
+   "take breaks from typing",
+   "wrist splint at night",
+   "keep wrist straight",
+   "see a doctor if weakness grows"
+  ],
+  "medications": [
+   "Wrist splint",
+   "Pain relief (if doctor advises)"
+  ],
+  "diet": [
+   "Balanced diet",
+   "Vitamin B rich food"
+  ],
+  "workout": [
+   "Wrist stretches",
+   "Hand exercises"
+  ],
+  "specialist": [
+   "Orthopedic",
+   "orthopaedics"
+  ],
+  "region": [
+   "joints"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Dental Cavity / Toothache",
+  "symptoms": [
+   "toothache",
+   "sensitivity to cold",
+   "bad breath",
+   "swollen jaw",
+   "bleeding gums"
+  ],
   "description": "A cavity is tooth decay that makes a hole in the tooth, causing pain and sensitivity.",
-  "precautions": ["brush twice a day", "see a dentist", "less sugar and sticky food", "rinse after meals"],
-  "medications": ["Dental filling", "Pain relief (if dentist advises)", "Fluoride toothpaste"], "diet": ["Less sugar", "Milk and curd", "Crunchy vegetables"],
-  "workout": ["Normal routine"],
-  "specialist": ["Dentist", "dentistry"], "region": ["nose"], "mild": true},
- {"name": "Heat Stroke", "symptoms": ["very high body temperature", "hot dry skin", "altered sensorium", "headache", "dizziness", "nausea", "fast heart rate"],
+  "precautions": [
+   "brush twice a day",
+   "see a dentist",
+   "less sugar and sticky food",
+   "rinse after meals"
+  ],
+  "medications": [
+   "Dental filling",
+   "Pain relief (if dentist advises)",
+   "Fluoride toothpaste"
+  ],
+  "diet": [
+   "Less sugar",
+   "Milk and curd",
+   "Crunchy vegetables"
+  ],
+  "workout": [
+   "Normal routine"
+  ],
+  "specialist": [
+   "Dentist",
+   "dentistry"
+  ],
+  "region": [
+   "nose"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Heat Stroke",
+  "symptoms": [
+   "very high body temperature",
+   "hot dry skin",
+   "altered sensorium",
+   "headache",
+   "dizziness",
+   "nausea",
+   "fast heart rate"
+  ],
   "description": "Heat stroke is a dangerous rise in body temperature after time in strong heat. It is an emergency.",
-  "precautions": ["call 108", "move to shade or cool room", "cool the body with wet cloth", "give water only if awake"],
-  "medications": ["Cooling in hospital", "IV fluids"], "diet": ["ORS", "Water", "Buttermilk", "Coconut water"],
-  "workout": ["Avoid outdoor work 12 to 4 pm in summer"],
-  "specialist": ["Emergency / General Physician", "general"], "region": ["blood", "brain"], "mild": false, "emergency": true},
- {"name": "Stroke", "symptoms": ["facial droop", "weakness of one body side", "slurred speech", "altered sensorium", "headache", "loss of balance", "visual disturbances"],
+  "precautions": [
+   "call 108",
+   "move to shade or cool room",
+   "cool the body with wet cloth",
+   "give water only if awake"
+  ],
+  "medications": [
+   "Cooling in hospital",
+   "IV fluids"
+  ],
+  "diet": [
+   "ORS",
+   "Water",
+   "Buttermilk",
+   "Coconut water"
+  ],
+  "workout": [
+   "Avoid outdoor work 12 to 4 pm in summer"
+  ],
+  "specialist": [
+   "Emergency / General Physician",
+   "general"
+  ],
+  "region": [
+   "blood",
+   "brain"
+  ],
+  "mild": false,
+  "emergency": true
+ },
+ {
+  "name": "Stroke",
+  "symptoms": [
+   "facial droop",
+   "weakness of one body side",
+   "slurred speech",
+   "altered sensorium",
+   "headache",
+   "loss of balance",
+   "visual disturbances"
+  ],
   "description": "A stroke is when blood stops reaching part of the brain. Face drooping, arm weakness and speech trouble mean call 108 at once.",
-  "precautions": ["call 108 now", "note the time symptoms started", "do not give food or water", "keep the person lying on the side"],
-  "medications": ["Emergency hospital treatment"], "diet": ["Nothing by mouth until a doctor sees"],
-  "workout": ["Physiotherapy after recovery"],
-  "specialist": ["Neurologist (Emergency)", "neurology"], "region": ["brain"], "mild": false, "emergency": true},
- {"name": "Epilepsy", "symptoms": ["seizures", "altered sensorium", "confusion after fits", "muscle stiffness", "loss of balance"],
+  "precautions": [
+   "call 108 now",
+   "note the time symptoms started",
+   "do not give food or water",
+   "keep the person lying on the side"
+  ],
+  "medications": [
+   "Emergency hospital treatment"
+  ],
+  "diet": [
+   "Nothing by mouth until a doctor sees"
+  ],
+  "workout": [
+   "Physiotherapy after recovery"
+  ],
+  "specialist": [
+   "Neurologist (Emergency)",
+   "neurology"
+  ],
+  "region": [
+   "brain"
+  ],
+  "mild": false,
+  "emergency": true
+ },
+ {
+  "name": "Epilepsy",
+  "symptoms": [
+   "seizures",
+   "altered sensorium",
+   "confusion after fits",
+   "muscle stiffness",
+   "loss of balance"
+  ],
   "description": "Epilepsy causes repeated fits (seizures) due to sudden electrical activity in the brain.",
-  "precautions": ["take medicines daily", "sleep well", "avoid swimming or driving alone", "during a fit, turn the person on the side, nothing in mouth"],
-  "medications": ["Anti-seizure medicines (neurologist prescribed)"], "diet": ["Regular meals", "Avoid alcohol"],
-  "workout": ["Exercise with a partner", "Avoid heights"],
-  "specialist": ["Neurologist", "neurology"], "region": ["brain"], "mild": false},
- {"name": "Sleep Apnea", "symptoms": ["snoring", "daytime sleepiness", "headache", "fatigue", "obesity", "lack of concentration"],
+  "precautions": [
+   "take medicines daily",
+   "sleep well",
+   "avoid swimming or driving alone",
+   "during a fit, turn the person on the side, nothing in mouth"
+  ],
+  "medications": [
+   "Anti-seizure medicines (neurologist prescribed)"
+  ],
+  "diet": [
+   "Regular meals",
+   "Avoid alcohol"
+  ],
+  "workout": [
+   "Exercise with a partner",
+   "Avoid heights"
+  ],
+  "specialist": [
+   "Neurologist",
+   "neurology"
+  ],
+  "region": [
+   "brain"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Sleep Apnea",
+  "symptoms": [
+   "snoring",
+   "daytime sleepiness",
+   "headache",
+   "fatigue",
+   "obesity",
+   "lack of concentration"
+  ],
   "description": "Sleep apnea is when breathing stops again and again during sleep, causing loud snoring and tiredness in the day.",
-  "precautions": ["lose weight", "sleep on your side", "avoid alcohol at night", "get a sleep study"],
-  "medications": ["CPAP machine (if advised)", "Weight loss"], "diet": ["Low calorie diet", "Light dinner"],
-  "workout": ["Daily exercise", "Weight loss plan"],
-  "specialist": ["Pulmonologist / ENT", "pulmonology"], "region": ["lungs", "nose"], "mild": false},
- {"name": "Fatty Liver", "symptoms": ["fatigue", "abdominal pain", "obesity", "loss of appetite", "weight gain", "swelling of stomach"],
+  "precautions": [
+   "lose weight",
+   "sleep on your side",
+   "avoid alcohol at night",
+   "get a sleep study"
+  ],
+  "medications": [
+   "CPAP machine (if advised)",
+   "Weight loss"
+  ],
+  "diet": [
+   "Low calorie diet",
+   "Light dinner"
+  ],
+  "workout": [
+   "Daily exercise",
+   "Weight loss plan"
+  ],
+  "specialist": [
+   "Pulmonologist / ENT",
+   "pulmonology"
+  ],
+  "region": [
+   "lungs",
+   "nose"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Fatty Liver",
+  "symptoms": [
+   "fatigue",
+   "abdominal pain",
+   "obesity",
+   "loss of appetite",
+   "weight gain",
+   "swelling of stomach"
+  ],
   "description": "Fatty liver is extra fat in the liver, often from weight gain, sugar or alcohol. It can be reversed with lifestyle change.",
-  "precautions": ["lose weight slowly", "stop alcohol", "control sugar", "check liver tests"],
-  "medications": ["Lifestyle change", "Vitamin E (if doctor advises)"], "diet": ["Less sugar and fried food", "Green vegetables", "Oats", "Green tea"],
-  "workout": ["30 minutes brisk walk daily", "Strength training"],
-  "specialist": ["Gastroenterologist / Hepatologist", "gastroenterology"], "region": ["liver"], "mild": true},
- {"name": "Gallstones", "symptoms": ["upper right abdominal pain", "nausea", "vomiting", "indigestion", "pain after fatty meals", "yellowish skin"],
+  "precautions": [
+   "lose weight slowly",
+   "stop alcohol",
+   "control sugar",
+   "check liver tests"
+  ],
+  "medications": [
+   "Lifestyle change",
+   "Vitamin E (if doctor advises)"
+  ],
+  "diet": [
+   "Less sugar and fried food",
+   "Green vegetables",
+   "Oats",
+   "Green tea"
+  ],
+  "workout": [
+   "30 minutes brisk walk daily",
+   "Strength training"
+  ],
+  "specialist": [
+   "Gastroenterologist / Hepatologist",
+   "gastroenterology"
+  ],
+  "region": [
+   "liver"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Gallstones",
+  "symptoms": [
+   "upper right abdominal pain",
+   "nausea",
+   "vomiting",
+   "indigestion",
+   "pain after fatty meals",
+   "yellowish skin"
+  ],
   "description": "Gallstones are stones in the gall bladder that cause pain in the upper right belly, often after oily food.",
-  "precautions": ["avoid oily food", "see a doctor", "go to hospital if fever or yellow eyes", "keep healthy weight"],
-  "medications": ["Pain relief (doctor prescribed)", "Surgery (if advised)"], "diet": ["Low fat food", "Fruits", "Vegetables", "Whole grains"],
-  "workout": ["Daily walk", "Healthy weight"],
-  "specialist": ["General Surgeon / Gastroenterologist", "gastroenterology"], "region": ["liver"], "mild": false},
- {"name": "Asthma Attack", "symptoms": ["breathlessness", "wheezing", "chest tightness", "cough", "fast heart rate", "anxiety"],
+  "precautions": [
+   "avoid oily food",
+   "see a doctor",
+   "go to hospital if fever or yellow eyes",
+   "keep healthy weight"
+  ],
+  "medications": [
+   "Pain relief (doctor prescribed)",
+   "Surgery (if advised)"
+  ],
+  "diet": [
+   "Low fat food",
+   "Fruits",
+   "Vegetables",
+   "Whole grains"
+  ],
+  "workout": [
+   "Daily walk",
+   "Healthy weight"
+  ],
+  "specialist": [
+   "General Surgeon / Gastroenterologist",
+   "gastroenterology"
+  ],
+  "region": [
+   "liver"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Asthma Attack",
+  "symptoms": [
+   "breathlessness",
+   "wheezing",
+   "chest tightness",
+   "cough",
+   "fast heart rate",
+   "anxiety"
+  ],
   "description": "An asthma attack is sudden narrowing of air tubes. If the inhaler does not help, go to hospital.",
-  "precautions": ["use reliever inhaler", "sit upright and breathe slowly", "call 108 if lips turn blue", "avoid smoke and dust"],
-  "medications": ["Salbutamol inhaler", "Steroid inhaler (long term)"], "diet": ["Warm fluids", "Fruits and vegetables"],
-  "workout": ["Breathing exercises", "Warm up before exercise"],
-  "specialist": ["Pulmonologist", "pulmonology"], "region": ["lungs"], "mild": false},
- {"name": "Obesity", "symptoms": ["obesity", "weight gain", "fatigue", "breathlessness", "knee pain", "snoring"],
+  "precautions": [
+   "use reliever inhaler",
+   "sit upright and breathe slowly",
+   "call 108 if lips turn blue",
+   "avoid smoke and dust"
+  ],
+  "medications": [
+   "Salbutamol inhaler",
+   "Steroid inhaler (long term)"
+  ],
+  "diet": [
+   "Warm fluids",
+   "Fruits and vegetables"
+  ],
+  "workout": [
+   "Breathing exercises",
+   "Warm up before exercise"
+  ],
+  "specialist": [
+   "Pulmonologist",
+   "pulmonology"
+  ],
+  "region": [
+   "lungs"
+  ],
+  "mild": false
+ },
+ {
+  "name": "Obesity",
+  "symptoms": [
+   "obesity",
+   "weight gain",
+   "fatigue",
+   "breathlessness",
+   "knee pain",
+   "snoring"
+  ],
   "description": "Obesity is extra body weight (BMI 30 or more) that raises the risk of sugar, BP, heart and joint problems.",
-  "precautions": ["check BMI and waist", "eat smaller portions", "walk daily", "sleep 7 to 8 hours"],
-  "medications": ["Diet and exercise plan", "Medicines only if a doctor advises"], "diet": ["More vegetables and protein", "Less sugar and fried food", "No sugary drinks"],
-  "workout": ["45 minutes walk daily", "Strength training", "Yoga"],
-  "specialist": ["General Physician / Dietitian", "general"], "region": ["stomach"], "mild": true},
- {"name": "Vitamin D Deficiency", "symptoms": ["fatigue", "back pain", "muscle weakness", "muscle pain", "hair loss", "mood swings"],
+  "precautions": [
+   "check BMI and waist",
+   "eat smaller portions",
+   "walk daily",
+   "sleep 7 to 8 hours"
+  ],
+  "medications": [
+   "Diet and exercise plan",
+   "Medicines only if a doctor advises"
+  ],
+  "diet": [
+   "More vegetables and protein",
+   "Less sugar and fried food",
+   "No sugary drinks"
+  ],
+  "workout": [
+   "45 minutes walk daily",
+   "Strength training",
+   "Yoga"
+  ],
+  "specialist": [
+   "General Physician / Dietitian",
+   "general"
+  ],
+  "region": [
+   "stomach"
+  ],
+  "mild": true
+ },
+ {
+  "name": "Vitamin D Deficiency",
+  "symptoms": [
+   "fatigue",
+   "back pain",
+   "muscle weakness",
+   "muscle pain",
+   "hair loss",
+   "mood swings"
+  ],
   "description": "Low vitamin D makes bones and muscles weak and painful. It is very common in India even with sunshine.",
-  "precautions": ["15 to 20 minutes of morning sun", "check vitamin D level", "take supplements if low", "calcium rich food"],
-  "medications": ["Vitamin D3 (doctor prescribed dose)", "Calcium"], "diet": ["Milk", "Eggs", "Fish", "Mushrooms", "Fortified foods"],
-  "workout": ["Outdoor walk in morning", "Strength training"],
-  "specialist": ["General Physician", "general"], "region": ["joints"], "mild": true}
+  "precautions": [
+   "15 to 20 minutes of morning sun",
+   "check vitamin D level",
+   "take supplements if low",
+   "calcium rich food"
+  ],
+  "medications": [
+   "Vitamin D3 (doctor prescribed dose)",
+   "Calcium"
+  ],
+  "diet": [
+   "Milk",
+   "Eggs",
+   "Fish",
+   "Mushrooms",
+   "Fortified foods"
+  ],
+  "workout": [
+   "Outdoor walk in morning",
+   "Strength training"
+  ],
+  "specialist": [
+   "General Physician",
+   "general"
+  ],
+  "region": [
+   "joints"
+  ],
+  "mild": true
+ }
 ]
